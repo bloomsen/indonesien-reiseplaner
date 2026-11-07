@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Indonesien Reiseplan</title>
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Reiseplan">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="tripTitle" class="trip-title" title="Reisetitel ändern">Indonesien</button>
+    <div class="top-actions">
+      <button id="addDay" class="btn primary">+ Tag</button>
+      <button id="menuBtn" class="btn icon" aria-label="Menü">⋯</button>
+      <div id="menu" class="menu" hidden>
+        <button data-act="shift">Reisebeginn verschieben…</button>
+        <button data-act="credits">Bildnachweise</button>
+        <button data-act="export">Plan exportieren (JSON)</button>
+        <button data-act="import">Plan importieren…</button>
+        <button data-act="sample">Beispielreise laden</button>
+        <button data-act="clear" class="danger">Alle Tage löschen</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout" data-view="list">
+    <section class="panel list-panel" aria-label="Tagesliste">
+      <div id="summary" class="summary"></div>
+      <ol id="dayList" class="day-list"></ol>
+      <p id="empty" class="empty" hidden>Noch keine Tage geplant. Tippe auf <b>+ Tag</b>, um loszulegen.</p>
+    </section>
+    <section class="panel map-panel" aria-label="Karte">
+      <div id="map"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-view="list" class="active">📋 Plan</button>
+    <button data-view="map">🗺️ Karte</button>
+  </nav>
+
+  <dialog id="dayDialog">
+    <form id="dayForm" method="dialog">
+      <h2 id="dlgTitle">Tag bearbeiten</h2>
+      <label>Datum <input type="date" name="date" required></label>
+
+      <fieldset>
+        <legend>Ort</legend>
+        <div class="row">
+          <input name="place" placeholder="z. B. Ubud, Bali" autocomplete="off">
+          <button type="button" id="searchPlace" class="btn">Suchen</button>
+        </div>
+        <ul id="placeResults" class="results"></ul>
+        <div class="row coords">
+          <label>Breite <input name="lat" inputmode="decimal" placeholder="-8.5069"></label>
+          <label>Länge <input name="lng" inputmode="decimal" placeholder="115.2625"></label>
+        </div>
+        <p class="hint" id="coordHint"></p>
+      </fieldset>
+
+      <label>Aktivitäten <textarea name="activities" rows="3" placeholder="Eine Aktivität pro Zeile"></textarea></label>
+
+      <fieldset>
+        <legend>Reise (Anreise an diesem Tag)</legend>
+        <div class="row">
+          <select name="transport"></select>
+          <input name="travel" placeholder="z. B. Fastboat 9:00, Padang Bai → Gili T">
+        </div>
+        <input name="duration" placeholder="Reisedauer, z. B. ca. 2 h">
+
+      </fieldset>
+
+      <fieldset>
+        <legend>Hotel / Unterkunft</legend>
+        <input name="hotel" placeholder="Name der Unterkunft">
+        <div class="row">
+          <select name="hotelStatus">
+            <option value="open">Noch offen</option>
+            <option value="booked">Gebucht</option>
+            <option value="none">Keine nötig (Nachtfahrt, Abreise …)</option>
+          </select>
+          <input name="hotelNote" placeholder="Buchungsnr., Link, Preis …">
+        </div>
+      </fieldset>
+
+      <label>Notizen <textarea name="notes" rows="2"></textarea></label>
+
+      <div class="dlg-actions">
+        <button type="button" id="deleteDay" class="btn danger">Löschen</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancelDay" class="btn">Abbrechen</button>
+        <button type="submit" class="btn primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="lightbox">
+    <figure>
+      <img id="lbImg" alt="">
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button class="lb-btn lb-prev" aria-label="Zurück">‹</button>
+    <button class="lb-btn lb-next" aria-label="Weiter">›</button>
+    <button class="lb-btn lb-close" aria-label="Schließen">×</button>
+  </dialog>
+
+  <dialog id="creditsDialog">
+    <div class="credits">
+      <h2>Bildnachweise</h2>
+      <p class="hint">Fotos von Wikimedia Commons unter freien Lizenzen. Tippe auf einen Titel für die Originalseite.</p>
+      <ul id="creditsList"></ul>
+      <div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn primary" id="creditsClose">Schließen</button></div>
+    </div>
+  </dialog>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

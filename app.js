@@ -1,0 +1,640 @@
+'use strict';
+
+const STORE_KEY = 'indonesien-reiseplan-v1';
+
+const TRANSPORT = {
+  none:    { label: '— keine Reise —', icon: '',   color: '#94a3b8' },
+  flight:  { label: 'Flug',            icon: '✈️', color: '#ea580c', dash: '8 8' },
+  train:   { label: 'Zug',             icon: '🚆', color: '#2563eb' },
+  bus:     { label: 'Bus / Shuttle',   icon: '🚌', color: '#7c3aed' },
+  car:     { label: 'Auto / Fahrer',   icon: '🚗', color: '#0d9488' },
+  boat:    { label: 'Boot / Fähre',    icon: '⛴️', color: '#0891b2', dash: '2 7' },
+  scooter: { label: 'Roller',          icon: '🛵', color: '#65a30d' },
+  other:   { label: 'Sonstiges',       icon: '🧭', color: '#64748b' }
+};
+
+// ---------- Daten ----------
+
+function uid() { return Math.random().toString(36).slice(2, 10); }
+
+const DEFAULT_START = '2027-07-01';
+
+// Route (27 Tage): Jakarta → Orang-Utans (Borneo) → Bromo → Yogyakarta (Borobudur, Prambanan) → Bali → Gili Air → Komodo → Strand im Süden Balis
+function sampleTrip(start = DEFAULT_START) {
+  const P = {
+    jakarta:   ['Jakarta (Flughafen)', -6.1256, 106.6559],
+    tputing:   ['Tanjung Puting (Borneo)', -2.7600, 111.9200],
+    pbun:      ['Pangkalan Bun', -2.6860, 111.6250],
+    bromo:     ['Cemoro Lawang (Bromo)', -7.9302, 112.9520],
+    yogya:     ['Yogyakarta', -7.7956, 110.3695],
+    borobudur: ['Borobudur', -7.6079, 110.2038],
+    prambanan: ['Prambanan', -7.7520, 110.4915],
+    ubud:      ['Ubud, Bali', -8.5069, 115.2625],
+    sidemen:   ['Sidemen, Bali', -8.4720, 115.4480],
+    giliair:   ['Gili Air', -8.3577, 116.0820],
+    lbj:       ['Labuan Bajo', -8.4964, 119.8877],
+    komodo:    ['Komodo-Nationalpark', -8.6000, 119.5200],
+    bingin:    ['Bingin / Uluwatu, Bali', -8.8060, 115.1150],
+    dps:       ['Bali Flughafen (DPS)', -8.7482, 115.1675]
+  };
+  // [Ort, Aktivitäten, Unterkunft, Status, Notizen] – Anreise (Verkehrsmittel, Dauer) steht in TRAVEL_TIMES
+  const plan = [
+    ['jakarta', 'Ankunft, ankommen und ausschlafen', 'Hotel am Flughafen CGK', 'open', 'Der Weiterflug nach Pangkalan Bun geht meist am Vormittag – ein Hotel am Flughafen spart Stress.'],
+    ['tputing', 'Klotok-Tour Tag 1: Fahrt auf dem Sekonyer-Fluss\nFütterung im Camp Tanjung Harapan\nNasenaffen am Ufer bei Sonnenuntergang', 'Auf dem Klotok (Schlafen an Deck mit Moskitonetz)', 'open', 'Klotok-Tour 3 Tage / 2 Nächte – 1–2 Monate vorher buchen (Juli ist Hochsaison). Guide, Koch und Parkgebühren meist inklusive.'],
+    ['tputing', 'Fütterung Pondok Tanggui\nCamp Leakey: Orang-Utans, Dschungelwanderung\nGlühwürmchen am Fluss', 'Auf dem Klotok', 'open', ''],
+    ['pbun', 'Letzter Morgen am Fluss, Vögel & Gibbons\nMittags zurück nach Kumai', 'Hotel in Pangkalan Bun', 'open', 'Für den Flug am nächsten Morgen: Flughafen liegt nur wenige Minuten entfernt.'],
+    ['bromo', 'Ankommen am Kraterrand, Abendlicht über der Caldera\nFrüh schlafen – Aufbruch gegen 3:30 Uhr', 'Lodge am Kraterrand in Cemoro Lawang', 'open', 'Warme Kleidung! Nachts kann es unter 5 °C werden.'],
+    ['yogya', 'Früh: Bromo-Sonnenaufgang (Penanjakan / King Kong Hill)\nSandmeer und Kraterrand, danach Abfahrt\nAbends ankommen, Streetfood (Gudeg probieren)', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
+    ['yogya', 'Kraton (Sultanspalast)\nWasserschloss Taman Sari\nBatik-Workshop', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
+    ['borobudur', 'Sonnenaufgang vom Setumbu-Hügel mit Blick auf Borobudur\nBorobudur-Tempel mit Guide\nFahrradtour durch die Dörfer', 'Unterkunft nahe Borobudur', 'open', 'Tickets für den Aufstieg auf den Tempel vorab online buchen – begrenztes Tageskontingent, feste Zeitfenster.'],
+    ['prambanan', 'Prambanan-Tempelanlage\nPlaosan- und Sewu-Tempel\nSonnenuntergang am Ratu Boko\nRamayana-Ballett vor Prambanan', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Ramayana-Ballett läuft in der Trockenzeit auf der Freilichtbühne – Spieltage vorher prüfen und Tickets reservieren.'],
+    ['yogya', 'Merapi-Jeeptour am Vulkan\nNachmittags frei, Massage', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Alternative: Jomblang-Höhle (Lichtstrahl gegen Mittag). Flug nach Bali am nächsten Tag früh buchen.'],
+    ['ubud', 'Ankommen, Spaziergang durch Ubud\nAbendessen mit Blick auf die Reisfelder', 'Unterkunft in Ubud (gern mit Pool)', 'open', ''],
+    ['ubud', 'Ausschlafen\nAffenwald, Ubud-Palast\nAbends Legong-Tanz', 'Unterkunft in Ubud', 'open', ''],
+    ['ubud', 'Reisterrassen Tegallalang\nWassertempel Tirta Empul\nGunung Kawi', 'Unterkunft in Ubud', 'open', ''],
+    ['ubud', 'Balinesischer Kochkurs\nCampuhan Ridge Walk zum Sonnenuntergang', 'Unterkunft in Ubud', 'open', ''],
+    ['sidemen', 'Reisfelder-Wanderung im Sidemen-Tal\nTempel Besakih oder Lempuyang (optional)', 'Guesthouse mit Reisfeldblick', 'open', 'Sidemen liegt nah am Hafen Padang Bai – kurzer Weg zum Fastboat.'],
+    ['giliair', '🏖️ Strandtag 1: ankommen, Strand, Sonnenuntergang', 'Bungalow am Strand, Gili Air', 'open', 'Keine Autos auf den Gilis – Fahrrad oder zu Fuß.'],
+    ['giliair', '🏖️ Strandtag 2: Schnorcheln mit Meeresschildkröten', 'Bungalow am Strand, Gili Air', 'open', ''],
+    ['giliair', '🏖️ Strandtag 3: Rad- oder Schnorchelausflug nach Gili Meno', 'Bungalow am Strand, Gili Air', 'open', ''],
+    ['lbj', 'Ankommen, Sonnenuntergang vom Hügel über dem Hafen', 'Hotel in Labuan Bajo', 'open', ''],
+    ['komodo', 'Bootstour Tag 1: Kelor-Insel\nRinca: Komodowarane mit Ranger\nFlughunde bei Sonnenuntergang an der Kalong-Insel', 'An Bord (Kabine auf dem Phinisi)', 'open', 'Nationalpark-Gebühren vorab klären (oft nicht im Tourpreis). Juli/August: früh buchen.'],
+    ['komodo', 'Sonnenaufgang auf Padar\nPink Beach\nKomodo-Insel: Warane\nManta Point & Taka Makassar\nAbends zurück nach Labuan Bajo', 'Hotel in Labuan Bajo', 'open', ''],
+    ['lbj', 'Puffertag (Boote sind wetterabhängig)\nTauchen / Schnorcheln oder Rangko-Höhle', 'Hotel in Labuan Bajo', 'open', 'Puffer bewusst eingeplant, falls die Bootstour verschoben werden muss.'],
+    ['bingin', '🏖️ Strandtag 4: ankommen, Klippenstrand Bingin', 'Unterkunft an der Klippe in Bingin', 'open', ''],
+    ['bingin', '🏖️ Strandtag 5: Padang Padang, Surfkurs\nAbends Kecak-Tanz am Uluwatu-Tempel', 'Unterkunft an der Klippe in Bingin', 'open', ''],
+    ['bingin', '🏖️ Strandtag 6: Melasti- oder Nyang-Nyang-Strand', 'Unterkunft an der Klippe in Bingin', 'open', ''],
+    ['bingin', 'Letzter ganzer Tag: Strand, Massage, Abschiedsessen\nSachen packen', 'Unterkunft an der Klippe in Bingin', 'open', ''],
+    ['dps', 'Rückflug', '', 'none', '']
+  ];
+  const base = parseDate(start);
+  const trip = {
+    title: 'Indonesien – 4 Wochen',
+    days: plan.map(([k, activities, hotel, hotelStatus, notes], i) => {
+      const [place, lat, lng] = P[k];
+      return { id: uid(), date: toIso(new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)),
+               place, lat, lng, activities, transport: 'none', travel: '', duration: '', hotel, hotelStatus, hotelNote: '', notes };
+    })
+  };
+  applyTravelTimes(trip);
+  return trip;
+}
+
+// Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
+// [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
+const PLAN_VERSION = 4;
+const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
+const TRAVEL_TIMES = [
+  ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',
+   'Gabelflug buchen: hin nach Jakarta, zurück ab Bali. Emirates fliegt ab Hamburg zweimal täglich nonstop nach Dubai (ca. 6 h) und von dort weiter nach Jakarta und Bali.'],
+  ['flight', 'CGK → Pangkalan Bun (PKN) mit Batik Air oder NAM Air, Auto zum Hafen Kumai, dann mit dem Klotok flussaufwärts', 'ca. 1¼ h Flug + 20 min Auto', ''],
+  ['none', '', '', ''],
+  ['boat', 'Klotok zurück nach Kumai, Auto nach Pangkalan Bun', 'ca. 2 h Boot + 20 min Auto', ''],
+  ['flight', 'PKN → Surabaya (SUB) mit Batik Air oder NAM Air, dann Fahrer nach Cemoro Lawang', 'ca. 1 h 10 min Flug + 4 h Auto',
+   'Laut Aggregatoren fliegt PKN–SUB nur wenige Male pro Woche – Flugplan früh prüfen, sonst Umweg über Jakarta oder Semarang.'],
+  ['train', 'Fahrer Cemoro Lawang → Probolinggo (ca. 1½ h), dann Zug nach Yogyakarta', 'ca. 1½ h Auto + 7–8½ h Zug',
+   'Zugzeiten ab Probolinggo bei KAI (kai.id) prüfen. Alternative: Fahrer direkt von Bromo nach Yogyakarta, ca. 9–10 h.'],
+  ['none', '', '', ''],
+  ['car', 'Fahrer Yogyakarta → Borobudur', 'ca. 1 h', ''],
+  ['car', 'Fahrer Borobudur → Prambanan, abends zurück nach Yogyakarta', 'ca. 50–75 min + 30 min', ''],
+  ['none', '', '', ''],
+  ['flight', 'Yogyakarta (YIA) → Denpasar (DPS) mit Garuda oder Super Air Jet, dann Fahrer nach Ubud', 'ca. 1 h 25 min Flug + 1½–2 h Auto',
+   'Nur wenige Direktflüge pro Woche (laut Aggregatoren etwa 9) – früh buchen. Früh am Tag fliegen, um den Nachmittagsstau Richtung Ubud zu umgehen.'],
+  ['none', '', '', ''],
+  ['car', 'Fahrer für den Tag', '', ''],
+  ['none', '', '', ''],
+  ['car', 'Fahrer Ubud → Sidemen', 'ca. 1 h', ''],
+  ['boat', 'Fahrer Sidemen → Padang Bai, Fastboat → Gili Air (hält oft vorher auf Gili T und Meno)', 'ca. 40 min Auto + 1¾–2½ h Boot', ''],
+  ['none', '', '', ''],
+  ['none', '', '', ''],
+  ['flight', 'Öffentliches Boot nach Bangsal, Auto zum Flughafen Lombok (LOP), Wings Air direkt nach Labuan Bajo (Abflug ca. 11 Uhr)', 'ca. 20 min Boot + 2 h Auto + 1¼ h Flug',
+   'Nur Wings Air fliegt direkt (etwa 2× täglich) – früh von Gili Air los. Alternative: über Bali (DPS).'],
+  ['boat', 'Phinisi-Boot ab Hafen Labuan Bajo (2 Tage / 1 Nacht)', '', ''],
+  ['none', '', '', ''],
+  ['none', '', '', ''],
+  ['flight', 'LBJ → Denpasar (DPS) mit Batik Air, AirAsia oder Garuda, dann Fahrer nach Bingin', 'ca. 1 h 10 min Flug + 45–60 min Auto', ''],
+  ['scooter', '', '', ''],
+  ['none', '', '', ''],
+  ['none', '', '', ''],
+  ['flight', 'Fahrer zum Flughafen DPS, dann DPS → Dubai → Hamburg mit Emirates', 'ca. 1 h Auto + ca. 19 h Flug inkl. Umstieg',
+   'Ankunft in Hamburg meist am Folgetag.']
+];
+
+function applyTravelTimes(trip) {
+  const days = [...trip.days].sort((a, b) => a.date.localeCompare(b.date));
+  if (days.length !== TRAVEL_TIMES.length) return;
+  days.forEach((d, i) => {
+    const [transport, travel, duration, note] = TRAVEL_TIMES[i];
+    d.transport = transport; d.travel = travel; d.duration = duration;
+    // veraltete Hinweise entfernen, dann aktuelle Notiz anhängen
+    const kept = (d.notes || '').split('\n').filter(l => l.trim() && !OLD_FLIGHT_NOTES.test(l.trim()));
+    if (note && !kept.includes(note)) kept.push(note);
+    d.notes = kept.join('\n');
+  });
+  trip.planVersion = PLAN_VERSION;
+}
+
+let state;
+let selectedId = null;
+let editingId = null;
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && Array.isArray(s.days) && s.title !== 'Indonesien 2027 (Beispiel)') {
+      if (s.title === 'Indonesien – 4 Wochen' && (s.planVersion || 1) < PLAN_VERSION) {
+        // Route wurde neu geplant (ohne Ijen, schnellere Verbindungen): alten Plan sichern, neuen mit gleichem Startdatum anlegen
+        try { localStorage.setItem(STORE_KEY + '-backup', JSON.stringify(s)); } catch (e) {}
+        const first = [...s.days].map(d => d.date).sort()[0];
+        return sampleTrip(first || DEFAULT_START);
+      }
+      return s;
+    }
+  } catch (e) {}
+  return sampleTrip();
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function sortedDays() {
+  return [...state.days].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+}
+function hasCoords(d) { return Number.isFinite(d.lat) && Number.isFinite(d.lng); }
+
+// Aufeinanderfolgende Tage am selben Ort = ein Stopp (ein Marker)
+function buildStops(days) {
+  const stops = [];
+  for (const d of days) {
+    const last = stops[stops.length - 1];
+    const same = last && (
+      (hasCoords(d) && hasCoords(last) && Math.abs(d.lat - last.lat) < 1e-4 && Math.abs(d.lng - last.lng) < 1e-4) ||
+      (!hasCoords(d) && !hasCoords(last) && d.place.trim().toLowerCase() === last.place.trim().toLowerCase())
+    );
+    if (same) last.days.push(d);
+    else stops.push({ place: d.place, lat: d.lat, lng: d.lng, days: [d] });
+  }
+  let n = 0;
+  for (const s of stops) s.num = hasCoords(s) ? ++n : null;
+  return stops;
+}
+
+// ---------- Hilfen ----------
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const parseDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const toIso = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+const dayDiff = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 864e5);
+const fmt = (iso, opts) => parseDate(iso).toLocaleDateString('de-DE', opts);
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
+
+// ---------- Liste ----------
+
+function renderSummary(days, stops) {
+  const el = $('#summary');
+  if (!days.length) { el.innerHTML = ''; return; }
+  const first = days[0].date, last = days[days.length - 1].date;
+  const open = days.filter(d => d.hotelStatus === 'open').length;
+  const places = new Set(stops.map(s => s.place.trim().toLowerCase())).size;
+  const until = Math.max(0, dayDiff(toIso(new Date()), first));
+  el.innerHTML = `
+    <div class="stat"><b>${dayDiff(first, last) + 1}</b><span>Tage</span></div>
+    <div class="stat"><b>${places}</b><span>Orte</span></div>
+    <div class="stat ${open ? 'warn' : ''}"><b>${open}</b><span>Nächte ohne Hotel</span></div>
+    <div class="range">${fmt(first, { day: 'numeric', month: 'long' })} – ${fmt(last, { day: 'numeric', month: 'long', year: 'numeric' })}${until ? ` · noch ${until} Tage bis zur Abreise` : ''}</div>`;
+}
+
+function dayCard(d, first) {
+  const t = TRANSPORT[d.transport] || TRANSPORT.none;
+  const acts = (d.activities || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const hotelTag = d.hotelStatus === 'booked' ? '<span class="tag booked">gebucht</span>'
+                 : d.hotelStatus === 'open' ? '<span class="tag open">offen</span>' : '';
+  const li = document.createElement('li');
+  li.className = 'day' + (d.id === selectedId ? ' selected' : '');
+  li.dataset.id = d.id;
+  li.innerHTML = `
+    <div class="date-badge">
+      <div class="wd">${fmt(d.date, { weekday: 'short' })}</div>
+      <div class="dn">${parseDate(d.date).getDate()}</div>
+      <div class="mo">${fmt(d.date, { month: 'short' })}</div>
+    </div>
+    <div>
+      <h3>${esc(d.place || 'Ohne Ort')}<small>Tag ${dayDiff(first, d.date) + 1}</small>${hasCoords(d) ? '' : '<span class="tag nomap">nicht auf Karte</span>'}</h3>
+      ${acts.length ? `<ul>${acts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      <div class="meta">
+        ${d.transport !== 'none' || d.travel ? `<div><span class="ico">${t.icon || '🧭'}</span><span>${esc(d.transport !== 'none' ? t.label : '')}${d.transport !== 'none' && d.travel ? ': ' : ''}${linkify(d.travel)}${d.duration ? ` <span class="tag dur">⏱ ${esc(d.duration)}</span>` : ''}</span></div>` : ''}
+        ${d.hotelStatus !== 'none' ? `<div><span class="ico">🏨</span><span>${esc(d.hotel || 'Unterkunft')}${hotelTag}${d.hotelNote ? ` · ${linkify(d.hotelNote)}` : ''}</span></div>` : ''}
+      </div>
+      ${d.notes ? `<div class="notes">${linkify(d.notes)}</div>` : ''}
+    </div>
+    <button class="edit-btn" aria-label="Bearbeiten" data-edit="${d.id}">✎</button>`;
+  return li;
+}
+
+// Fotostreifen + Highlights zu einem Ort
+function placeInfoCard(place) {
+  const info = typeof PLACE_INFO !== 'undefined' && PLACE_INFO[place];
+  if (!info) return null;
+  const li = document.createElement('li');
+  li.className = 'stop-info';
+  li.innerHTML = `
+    ${info.images.length ? `<div class="gallery">${info.images.map((im, i) =>
+      `<figure><img src="${esc(im.file)}" alt="${esc(im.caption)}" loading="lazy" data-lb="${esc(place)}" data-i="${i}"><figcaption>${esc(im.caption)}</figcaption></figure>`).join('')}</div>` : ''}
+    <p class="info-sum">${esc(info.summary)}</p>
+    <ul class="highlights">${info.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>`;
+  return li;
+}
+
+function renderList() {
+  const days = sortedDays();
+  const stops = buildStops(days);
+  renderSummary(days, stops);
+  const list = $('#dayList');
+  list.innerHTML = '';
+  $('#empty').hidden = days.length > 0;
+  const shownPlaces = new Set();
+  for (const s of stops) {
+    const head = document.createElement('li');
+    head.className = 'stop-head';
+    const n = s.days.length;
+    head.innerHTML = `${s.num ? `<span class="pin">${s.num}</span>` : ''}${esc(s.place || 'Ohne Ort')} · ${n} ${n === 1 ? 'Tag' : 'Tage'}`;
+    list.appendChild(head);
+    // Fotos und Highlights nur beim ersten Besuch eines Ortes zeigen
+    const info = shownPlaces.has(s.place) ? null : placeInfoCard(s.place);
+    if (info) { list.appendChild(info); shownPlaces.add(s.place); }
+    for (const d of s.days) list.appendChild(dayCard(d, days[0].date));
+  }
+}
+
+// ---------- Karte ----------
+
+let map, markerLayer, routeLayer, markers = {};
+
+function initMap() {
+  map = L.map('map', { zoomControl: true, zoomSnap: 0.25 }).setView([-7.5, 113], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+  routeLayer = L.layerGroup().addTo(map);
+  map.on('popupopen', wirePopup);
+  markerLayer = L.layerGroup().addTo(map);
+}
+
+function renderMap(fit) {
+  markerLayer.clearLayers();
+  routeLayer.clearLayers();
+  markers = {};
+  const days = sortedDays();
+  const stops = buildStops(days).filter(hasCoords);
+  const used = new Set();
+
+  for (let i = 1; i < stops.length; i++) {
+    const a = stops[i - 1], b = stops[i];
+    const t = TRANSPORT[b.days[0].transport] || TRANSPORT.other;
+    used.add(b.days[0].transport);
+    L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
+      color: t.color, weight: 4, opacity: .85, dashArray: t.dash || null
+    }).bindTooltip(`${t.icon} ${esc(a.place)} → ${esc(b.place)}${b.days[0].travel ? '<br>' + esc(b.days[0].travel) : ''}${b.days[0].duration ? '<br>⏱ ' + esc(b.days[0].duration) : ''}`, { sticky: true })
+      .addTo(routeLayer);
+  }
+
+  for (const s of stops) {
+    const active = s.days.some(d => d.id === selectedId);
+    const icon = L.divIcon({
+      className: '', iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
+      html: `<div class="marker${active ? ' active' : ''}"><span>${s.num}</span></div>`
+    });
+    const m = L.marker([s.lat, s.lng], { icon, zIndexOffset: active ? 1000 : 0 })
+      .bindPopup(() => stopPopup(s, days[0].date), { maxWidth: 320, minWidth: 240, autoPanPadding: [20, 20] })
+      .on('click', () => selectDay(s.days[0].id, { fromMap: true }))
+      .addTo(markerLayer);
+    m.stop = s;
+    for (const d of s.days) markers[d.id] = m;
+  }
+
+  $('#legend').innerHTML = [...used].filter(k => k !== 'none').map(k => {
+    const t = TRANSPORT[k];
+    return `<span><i style="border-color:${t.color};border-top-style:${t.dash ? 'dashed' : 'solid'}"></i>${t.label}</span>`;
+  }).join('');
+  $('#legend').hidden = !used.size || [...used].every(k => k === 'none');
+
+  if (fit && stops.length) {
+    const b = L.latLngBounds(stops.map(s => [s.lat, s.lng]));
+    map.fitBounds(b, { padding: [40, 40], maxZoom: 11 });
+  }
+}
+
+// Inhalt des Popups: alles, was an diesem Stopp passiert
+function stopPopup(s, first) {
+  const a = s.days[0], z = s.days[s.days.length - 1];
+  const nr = d => dayDiff(first, d.date) + 1;
+  const range = s.days.length === 1 ? `Tag ${nr(a)}` : `Tag ${nr(a)}–${nr(z)}`;
+  const dates = fmt(a.date, { day: 'numeric', month: 'short' }) + (s.days.length > 1 ? ' – ' + fmt(z.date, { day: 'numeric', month: 'short' }) : '');
+  const t = TRANSPORT[a.transport] || TRANSPORT.none;
+  const hotels = [...new Map(s.days.filter(d => d.hotelStatus !== 'none' && d.hotel).map(d => [d.hotel, d])).values()];
+  const notes = [...new Set(s.days.flatMap(d => (d.notes || '').split('\n')).map(x => x.trim()).filter(Boolean))];
+  const info = typeof PLACE_INFO !== 'undefined' && PLACE_INFO[s.place];
+  const hero = info && info.images[0];
+  return `<div class="pop">
+    ${hero ? `<img class="pop-hero" src="${esc(hero.file)}" alt="${esc(hero.caption)}" data-lb="${esc(s.place)}" data-i="0">` : ''}
+    <div class="pop-head"><span class="pin">${s.num}</span><div><b>${esc(s.place)}</b><small>${range} · ${dates} · ${s.days.length} ${s.days.length === 1 ? 'Tag' : 'Tage'}</small></div></div>
+    ${a.transport !== 'none' || a.travel ? `<div class="pop-row">${t.icon || '🧭'} <span>${esc(a.travel || t.label)}${a.duration ? `<br><small>⏱ ${esc(a.duration)}</small>` : ''}</span></div>` : ''}
+    ${info ? `<div class="pop-hl"><b>Highlights</b><ul>${info.highlights.slice(0, 4).map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}
+    ${hotels.map(d => `<div class="pop-row">🏨 <span>${esc(d.hotel)} <span class="tag ${d.hotelStatus}">${d.hotelStatus === 'booked' ? 'gebucht' : 'offen'}</span></span></div>`).join('')}
+    <div class="pop-days">${s.days.map(d => {
+      const acts = (d.activities || '').split('\n').map(x => x.trim()).filter(Boolean);
+      return `<div class="pop-day"><div class="pop-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · Tag ${nr(d)}</div>
+        ${acts.length ? `<ul>${acts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="pop-muted">Noch nichts geplant</div>'}
+        ${d.id !== a.id && d.transport !== 'none' && d.travel ? `<div class="pop-muted">${TRANSPORT[d.transport]?.icon || ''} ${esc(d.travel)}</div>` : ''}</div>`;
+    }).join('')}</div>
+    ${notes.length ? `<div class="pop-notes">${notes.map(linkify).join('<br>')}</div>` : ''}
+    <div class="pop-actions"><button type="button" data-pop-list="${a.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${a.id}">✎ Bearbeiten</button></div>
+  </div>`;
+}
+
+// Markierung auf der Karte aktualisieren, ohne Marker neu zu bauen (sonst schließt das Popup)
+function highlightMarkers() {
+  markerLayer.eachLayer(m => {
+    const on = m.stop && m.stop.days.some(d => d.id === selectedId);
+    m.getElement()?.querySelector('.marker')?.classList.toggle('active', on);
+    m.setZIndexOffset(on ? 1000 : 0);
+  });
+}
+
+// Leaflet stoppt Klicks im Popup, daher Knöpfe beim Öffnen direkt verbinden
+function wirePopup(e) {
+  const el = e.popup.getElement();
+  el.querySelector('[data-pop-list]')?.addEventListener('click', ev => {
+    const id = ev.currentTarget.dataset.popList;
+    if (isMobile()) setView('list');
+    setTimeout(() => document.querySelector(`.day[data-id="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  });
+  el.querySelector('[data-pop-edit]')?.addEventListener('click', ev => openForm(ev.currentTarget.dataset.popEdit));
+  el.querySelector('[data-lb]')?.addEventListener('click', ev => openLightbox(ev.currentTarget.dataset.lb, +ev.currentTarget.dataset.i));
+}
+
+// ---------- Großansicht & Bildnachweise ----------
+
+const lb = $('#lightbox');
+let lbPlace = null, lbIndex = 0;
+function showLb() {
+  const imgs = PLACE_INFO[lbPlace].images;
+  const im = imgs[lbIndex];
+  $('#lbImg').src = im.file;
+  $('#lbImg').alt = im.caption;
+  $('#lbCap').innerHTML = `<b>${esc(im.caption)}</b> · ${lbPlace.replace(/ \(.*\)/, '')}<br><small>Foto: ${esc(im.artist || 'unbekannt')} · ${esc(im.license)} · <a href="${esc(im.page)}" target="_blank" rel="noopener">Quelle</a></small>`;
+  const multi = imgs.length > 1;
+  lb.querySelector('.lb-prev').hidden = lb.querySelector('.lb-next').hidden = !multi;
+}
+function openLightbox(place, i) {
+  if (!PLACE_INFO[place]) return;
+  lbPlace = place; lbIndex = i; showLb();
+  if (!lb.open) lb.showModal();
+}
+function stepLb(n) { const len = PLACE_INFO[lbPlace].images.length; lbIndex = (lbIndex + n + len) % len; showLb(); }
+lb.querySelector('.lb-prev').onclick = () => stepLb(-1);
+lb.querySelector('.lb-next').onclick = () => stepLb(1);
+lb.querySelector('.lb-close').onclick = () => lb.close();
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') stepLb(-1); if (e.key === 'ArrowRight') stepLb(1); });
+$('#dayList').addEventListener('click', e => {
+  const img = e.target.closest('img[data-lb]');
+  if (img) openLightbox(img.dataset.lb, +img.dataset.i);
+});
+
+function showCredits() {
+  $('#creditsList').innerHTML = Object.entries(PLACE_INFO).flatMap(([place, info]) => info.images.map(im =>
+    `<li><a href="${esc(im.page)}" target="_blank" rel="noopener">${esc(im.caption)}</a> (${esc(place.replace(/ \(.*\)/, ''))}) – ${esc(im.artist || 'unbekannt')}, ${esc(im.license)}</li>`)).join('');
+  $('#creditsDialog').showModal();
+}
+$('#creditsClose').onclick = () => $('#creditsDialog').close();
+
+function selectDay(id, { fromMap = false } = {}) {
+  selectedId = id;
+  renderList();
+  highlightMarkers();
+  const card = document.querySelector(`.day[data-id="${id}"]`);
+  if (fromMap) {
+    if (card && !isMobile()) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    const m = markers[id];
+    if (m) {
+      if (isMobile()) setView('map');
+      map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 9), { duration: .6 });
+      setTimeout(() => m.openPopup(), 650);
+    }
+  }
+}
+
+// ---------- Ansicht (mobil) ----------
+
+const isMobile = () => matchMedia('(max-width: 820px)').matches;
+function setView(v) {
+  $('.layout').dataset.view = v;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  if (v === 'map') setTimeout(() => { map.invalidateSize(); if (!selectedId) renderMap(true); }, 50);
+}
+
+// ---------- Formular ----------
+
+const dlg = $('#dayDialog');
+const form = $('#dayForm');
+
+function fillTransportSelect() {
+  form.transport.innerHTML = Object.entries(TRANSPORT)
+    .map(([k, t]) => `<option value="${k}">${t.icon ? t.icon + ' ' : ''}${t.label}</option>`).join('');
+}
+
+function updateCoordHint() {
+  const ok = num(form.lat.value) !== null && num(form.lng.value) !== null;
+  $('#coordHint').textContent = ok ? '📍 Wird auf der Karte angezeigt.' : 'Ohne Koordinaten erscheint der Tag nicht auf der Karte. Nutze „Suchen“.';
+}
+
+function openForm(id) {
+  editingId = id;
+  const days = sortedDays();
+  let d = state.days.find(x => x.id === id);
+  if (!d) {
+    const last = days[days.length - 1];
+    const next = last ? toIso(new Date(parseDate(last.date).getTime() + 864e5)) : toIso(new Date());
+    d = { date: next, place: last?.place || '', lat: last?.lat, lng: last?.lng, activities: '', transport: 'none',
+          travel: '', hotel: last?.hotelStatus !== 'none' ? last?.hotel || '' : '', hotelStatus: last?.hotelStatus === 'booked' ? 'booked' : 'open', hotelNote: '', notes: '' };
+  }
+  $('#dlgTitle').textContent = id ? 'Tag bearbeiten' : 'Neuer Tag';
+  $('#deleteDay').hidden = !id;
+  form.date.value = d.date;
+  form.place.value = d.place || '';
+  form.lat.value = hasCoords(d) ? d.lat : '';
+  form.lng.value = hasCoords(d) ? d.lng : '';
+  form.activities.value = d.activities || '';
+  form.transport.value = d.transport || 'none';
+  form.travel.value = d.travel || '';
+  form.duration.value = d.duration || '';
+  form.hotel.value = d.hotel || '';
+  form.hotelStatus.value = d.hotelStatus || 'open';
+  form.hotelNote.value = d.hotelNote || '';
+  form.notes.value = d.notes || '';
+  $('#placeResults').innerHTML = '';
+  updateCoordHint();
+  dlg.showModal();
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const data = {
+    date: form.date.value,
+    place: form.place.value.trim(),
+    lat: num(form.lat.value), lng: num(form.lng.value),
+    activities: form.activities.value.trim(),
+    transport: form.transport.value,
+    travel: form.travel.value.trim(),
+    duration: form.duration.value.trim(),
+    hotel: form.hotel.value.trim(),
+    hotelStatus: form.hotelStatus.value,
+    hotelNote: form.hotelNote.value.trim(),
+    notes: form.notes.value.trim()
+  };
+  if (data.lat === null || data.lng === null) { delete data.lat; delete data.lng; }
+  if (editingId) {
+    const i = state.days.findIndex(x => x.id === editingId);
+    state.days[i] = { id: editingId, ...data };
+    selectedId = editingId;
+  } else {
+    const id = uid();
+    state.days.push({ id, ...data });
+    selectedId = id;
+  }
+  save();
+  dlg.close();
+  renderAll(true);
+});
+
+$('#cancelDay').onclick = () => dlg.close();
+$('#deleteDay').onclick = () => {
+  if (!confirm('Diesen Tag wirklich löschen?')) return;
+  state.days = state.days.filter(x => x.id !== editingId);
+  save(); dlg.close(); renderAll(true);
+};
+form.lat.addEventListener('input', updateCoordHint);
+form.lng.addEventListener('input', updateCoordHint);
+form.place.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchPlace(); } });
+$('#searchPlace').onclick = searchPlace;
+
+async function searchPlace() {
+  const q = form.place.value.trim();
+  const out = $('#placeResults');
+  if (!q) return;
+  out.innerHTML = '<li class="hint">Suche …</li>';
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=de&countrycodes=id&q=${encodeURIComponent(q)}`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    const list = await res.json();
+    if (!list.length) { out.innerHTML = '<li class="hint">Nichts gefunden – anders schreiben oder Koordinaten eintragen.</li>'; return; }
+    out.innerHTML = '';
+    for (const r of list) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = r.display_name;
+      b.onclick = () => {
+        form.lat.value = (+r.lat).toFixed(5);
+        form.lng.value = (+r.lon).toFixed(5);
+        if (!form.place.value.includes(',')) form.place.value = r.name || form.place.value;
+        out.innerHTML = '';
+        updateCoordHint();
+      };
+      li.appendChild(b);
+      out.appendChild(li);
+    }
+  } catch (e) {
+    out.innerHTML = '<li class="hint">Suche nicht möglich (offline?). Koordinaten von Hand eintragen.</li>';
+  }
+}
+
+// ---------- Menü, Import/Export ----------
+
+$('#menuBtn').onclick = e => { e.stopPropagation(); $('#menu').hidden = !$('#menu').hidden; };
+document.addEventListener('click', () => { $('#menu').hidden = true; });
+
+$('#menu').addEventListener('click', e => {
+  const act = e.target.dataset.act;
+  if (act === 'export') {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `reiseplan-${toIso(new Date())}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } else if (act === 'shift') {
+    const days = sortedDays();
+    if (!days.length) return;
+    const cur = fmt(days[0].date, { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const input = prompt('Neuer erster Reisetag (TT.MM.JJJJ) – alle Tage werden mitverschoben:', cur);
+    const m = input && input.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (!input) return;
+    if (!m) { alert('Bitte im Format TT.MM.JJJJ eingeben, z. B. 01.07.2027.'); return; }
+    const delta = dayDiff(days[0].date, toIso(new Date(+m[3], +m[2] - 1, +m[1])));
+    state.days.forEach(d => { const dt = parseDate(d.date); dt.setDate(dt.getDate() + delta); d.date = toIso(dt); });
+    save(); renderAll(false);
+  } else if (act === 'credits') {
+    showCredits();
+  } else if (act === 'import') {
+    $('#importFile').click();
+  } else if (act === 'sample') {
+    if (state.days.length && !confirm('Aktuellen Plan durch die Beispielreise ersetzen?')) return;
+    state = sampleTrip(); save(); renderAll(true);
+  } else if (act === 'clear') {
+    if (!confirm('Alle Tage löschen? Tipp: vorher exportieren.')) return;
+    state.days = []; save(); renderAll(true);
+  }
+});
+
+$('#importFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.days)) throw new Error();
+    data.days.forEach(d => { d.id = d.id || uid(); });
+    state = { title: data.title || 'Reise', days: data.days };
+    save(); renderAll(true);
+  } catch { alert('Die Datei ist kein gültiger Reiseplan.'); }
+  e.target.value = '';
+});
+
+$('#tripTitle').onclick = () => {
+  const t = prompt('Name der Reise', state.title);
+  if (t && t.trim()) { state.title = t.trim(); save(); renderTitle(); }
+};
+function renderTitle() { $('#tripTitle').textContent = state.title || 'Reise'; document.title = state.title || 'Reiseplan'; }
+
+// ---------- Events Liste & Tabs ----------
+
+$('#dayList').addEventListener('click', e => {
+  const edit = e.target.closest('[data-edit]');
+  if (edit) { e.stopPropagation(); openForm(edit.dataset.edit); return; }
+  if (e.target.closest('a')) return;
+  const card = e.target.closest('.day');
+  if (card) selectDay(card.dataset.id);
+});
+$('#addDay').onclick = () => openForm(null);
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+function renderAll(fit) { renderTitle(); renderList(); renderMap(fit); }
+
+// ---------- Start ----------
+
+state = load();
+fillTransportSelect();
+initMap();
+renderAll(true);
+save();
+// Karte erst nach vollständigem Layout ausrichten
+window.addEventListener('load', () => { map.invalidateSize(); renderMap(true); });
+new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
