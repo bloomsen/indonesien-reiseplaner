@@ -281,8 +281,6 @@ function renderList() {
 // ---------- Karte ----------
 
 let map, markerLayer, routeLayer, tripLayer, markers = {};
-const TRIP_MIN_ZOOM = 8; // Tagesausflüge erst beim Heranzoomen zeigen
-function syncTrips() { if (map.getZoom() >= TRIP_MIN_ZOOM) tripLayer.addTo(map); else tripLayer.remove(); }
 
 function initMap() {
   map = L.map('map', { zoomControl: true, zoomSnap: 0.25 }).setView([-7.5, 113], 5);
@@ -293,8 +291,7 @@ function initMap() {
   routeLayer = L.layerGroup().addTo(map);
   map.on('popupopen', wirePopup);
   markerLayer = L.layerGroup().addTo(map);
-  tripLayer = L.layerGroup();
-  map.on('zoomend', syncTrips);
+  tripLayer = L.layerGroup().addTo(map);
 }
 
 function renderMap(fit) {
@@ -334,8 +331,8 @@ function renderMap(fit) {
       if (!hasCoords(d)) continue;
       L.polyline([[s.lat, s.lng], [d.lat, d.lng]], { color: '#64748b', weight: 2, opacity: .8, dashArray: '3 6', interactive: false }).addTo(tripLayer);
       const on = d.id === selectedId;
-      const ti = L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -10],
-        html: `<div class="marker-trip${on ? ' active' : ''}"></div>` });
+      const ti = L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 24], popupAnchor: [0, -22],
+        html: `<div class="marker trip${on ? ' active' : ''}"><span></span></div>` });
       const tm = L.marker([d.lat, d.lng], { icon: ti, zIndexOffset: on ? 900 : 0 })
         .bindTooltip(`Tagesausflug: ${esc(d.place)}`)
         .bindPopup(() => tripPopup(d, s, days[0].date), { maxWidth: 300, minWidth: 220, autoPanPadding: [20, 20] })
@@ -356,7 +353,6 @@ function renderMap(fit) {
     const b = L.latLngBounds(stops.map(s => [s.lat, s.lng]));
     map.fitBounds(b, { padding: [40, 40], maxZoom: 11 });
   }
-  syncTrips();
 }
 
 // Popup eines Tagesausflugs
@@ -413,7 +409,7 @@ function highlightMarkers() {
   tripLayer.eachLayer(m => {
     if (!m.tripDay) return;
     const on = m.tripDay.id === selectedId;
-    m.getElement()?.querySelector('.marker-trip')?.classList.toggle('active', on);
+    m.getElement()?.querySelector('.marker')?.classList.toggle('active', on);
     m.setZIndexOffset(on ? 900 : 0);
   });
 }
@@ -477,7 +473,6 @@ function selectDay(id, { fromMap = false } = {}) {
     const m = markers[id];
     if (m) {
       if (isMobile()) setView('map');
-      if (m.tripDay) tripLayer.addTo(map);
       map.flyTo(m.getLatLng(), Math.max(map.getZoom(), m.tripDay ? 10 : 9), { duration: .6 });
       setTimeout(() => m.openPopup(), 650);
     }

@@ -178,8 +178,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .marker span { transform: rotate(45deg); color: var(--accent-ink); font-weight: 800; font-size: 13px; }
 .marker.active { background: #f59e0b; }
-.marker-trip { width: 18px; height: 18px; border-radius: 50%; background: #64748b; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
-.marker-trip.active { background: #f59e0b; }
+.marker.trip { width: 24px; height: 24px; background: #0ea5a4; }
+.marker.trip span { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.marker.trip.active { background: #f59e0b; }
 .pin.trip { background: #64748b; }
 label.chk { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
 .leaflet-popup-content { margin: 10px 12px; font-size: 13px; }
