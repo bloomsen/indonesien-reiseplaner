@@ -37,7 +37,7 @@ function sampleTrip(start = DEFAULT_START) {
     bingin:    ['Bingin / Uluwatu, Bali', -8.8060, 115.1150],
     dps:       ['Bali Flughafen (DPS)', -8.7482, 115.1675]
   };
-  // [Ort, Aktivitäten, Unterkunft, Status, Notizen] – Anreise (Verkehrsmittel, Dauer) steht in TRAVEL_TIMES
+  // [Ort, Aktivitäten, Unterkunft, Status, Notizen, Tagesausflug?] – Anreise (Verkehrsmittel, Dauer) steht in TRAVEL_TIMES
   const plan = [
     ['jakarta', 'Ankunft, ankommen und ausschlafen', 'Hotel am Flughafen CGK', 'open', 'Der Weiterflug nach Pangkalan Bun geht meist am Vormittag – ein Hotel am Flughafen spart Stress.'],
     ['tputing', 'Klotok-Tour Tag 1: Fahrt auf dem Sekonyer-Fluss\nFütterung im Camp Tanjung Harapan\nNasenaffen am Ufer bei Sonnenuntergang', 'Auf dem Klotok (Schlafen an Deck mit Moskitonetz)', 'open', 'Klotok-Tour 3 Tage / 2 Nächte – 1–2 Monate vorher buchen (Juli ist Hochsaison). Guide, Koch und Parkgebühren meist inklusive.'],
@@ -46,8 +46,8 @@ function sampleTrip(start = DEFAULT_START) {
     ['yogya', 'Ankunft in Yogyakarta, einchecken\nAbends Streetfood (Gudeg probieren)', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
     ['yogya', 'Jomblang-Höhle (Lichtstrahl gegen Mittag)\nAlternativ: ausruhen nach der Borneo-Tour, Malioboro oder Kraton (Sultanspalast)', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Jomblang-Höhle früh buchen (begrenzte Plätze, Lichtstrahl nur gegen Mittag). Tage noch nicht endgültig aufgeteilt – durch den Wegfall von Bromo und der Zugfahrt ist hier ein Tag frei geworden.'],
     ['yogya', 'Wasserschloss Taman Sari\nBatik-Workshop', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
-    ['borobudur', 'Sonnenaufgang vom Setumbu-Hügel mit Blick auf Borobudur\nBorobudur-Tempel mit Guide\nFahrradtour durch die Dörfer', 'Unterkunft nahe Borobudur', 'open', 'Tickets für den Aufstieg auf den Tempel vorab online buchen – begrenztes Tageskontingent, feste Zeitfenster.'],
-    ['prambanan', 'Prambanan-Tempelanlage\nPlaosan- und Sewu-Tempel\nSonnenuntergang am Ratu Boko\nRamayana-Ballett vor Prambanan', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Ramayana-Ballett läuft in der Trockenzeit auf der Freilichtbühne – Spieltage vorher prüfen und Tickets reservieren.'],
+    ['borobudur', 'Sonnenaufgang vom Setumbu-Hügel mit Blick auf Borobudur\nBorobudur-Tempel mit Guide\nFahrradtour durch die Dörfer', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Tickets für den Aufstieg auf den Tempel vorab online buchen – begrenztes Tageskontingent, feste Zeitfenster. Für den Sonnenaufgang früh los (ca. 1 h Fahrt) – alternativ eine Nacht nahe Borobudur.', true],
+    ['prambanan', 'Prambanan-Tempelanlage\nPlaosan- und Sewu-Tempel\nSonnenuntergang am Ratu Boko\nRamayana-Ballett vor Prambanan', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Ramayana-Ballett läuft in der Trockenzeit auf der Freilichtbühne – Spieltage vorher prüfen und Tickets reservieren.', true],
     ['lombok', 'Vormittags: Merapi-Jeeptour am Vulkan (früh starten)\nNachmittags Flug nach Lombok, Abendessen', 'Hotel in Lombok nahe Flughafen', 'open', 'Alternative, falls die Jeeptour zeitlich zu knapp wird: ausschlafen und Massage.'],
     ['giliair', '🏖️ Strandtag 1: ankommen, Strand, Sonnenuntergang', 'Bungalow am Strand, Gili Air', 'open', 'Keine Autos auf den Gilis – Fahrrad oder zu Fuß.'],
     ['giliair', '🏖️ Strandtag 2: Schnorcheln mit Meeresschildkröten', 'Bungalow am Strand, Gili Air', 'open', ''],
@@ -70,10 +70,11 @@ function sampleTrip(start = DEFAULT_START) {
   const base = parseDate(start);
   const trip = {
     title: 'Indonesien – 4 Wochen',
-    days: plan.map(([k, activities, hotel, hotelStatus, notes], i) => {
+    days: plan.map(([k, activities, hotel, hotelStatus, notes, dayTrip], i) => {
       const [place, lat, lng] = P[k];
       return { id: uid(), date: toIso(new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)),
-               place, lat, lng, activities, transport: 'none', travel: '', duration: '', hotel, hotelStatus, hotelNote: '', notes };
+               place, lat, lng, activities, transport: 'none', travel: '', duration: '', hotel, hotelStatus, hotelNote: '', notes,
+               ...(dayTrip ? { dayTrip: true } : {}) };
     })
   };
   applyTravelTimes(trip);
@@ -82,7 +83,7 @@ function sampleTrip(start = DEFAULT_START) {
 
 // Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
 // [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
-const PLAN_VERSION = 7;
+const PLAN_VERSION = 8;
 const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
 const TRAVEL_TIMES = [
   ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',
@@ -94,8 +95,8 @@ const TRAVEL_TIMES = [
    'Kein Nonstop-Flug PKN–YIA. Früh fliegen (Abflug ca. 8 Uhr), dann ist man am Nachmittag in Yogyakarta. Alternative mit Nonstop-Anschluss: Banjarmasin (BDJ) → YIA mit Lion Air/Super Air Jet, aber der Weg von Pangkalan Bun nach Banjarmasin ist lang.'],
   ['none', '', '', ''],
   ['none', '', '', ''],
-  ['car', 'Fahrer Yogyakarta → Borobudur', 'ca. 1 h', ''],
-  ['car', 'Fahrer Borobudur → Prambanan, abends zurück nach Yogyakarta', 'ca. 50–75 min + 30 min', ''],
+  ['car', 'Tagesausflug: Fahrer Yogyakarta → Borobudur und zurück', 'ca. 1 h je Strecke', ''],
+  ['car', 'Tagesausflug: Fahrer Yogyakarta → Prambanan und zurück', 'ca. 30 min je Strecke', ''],
   ['flight', 'Yogyakarta (YIA) → Lombok (LOP) mit Super Air Jet, dann Fahrer zum Hotel', 'ca. 1½ h Flug + kurze Fahrt',
    'Super Air Jet fliegt YIA–LOP nonstop, laut Fahrplänen nur etwa 1× täglich am späten Nachmittag/Abend (Ankunft ca. 20 Uhr) – Zeiten für Juli prüfen und früh buchen.'],
   ['boat', 'Fahrer Lombok-Flughafen → Bangsal, Boot → Gili Air', 'ca. 1½–2 h Auto + ca. 20 min Boot',
@@ -162,11 +163,13 @@ function sortedDays() {
 }
 function hasCoords(d) { return Number.isFinite(d.lat) && Number.isFinite(d.lng); }
 
-// Aufeinanderfolgende Tage am selben Ort = ein Stopp (ein Marker)
+// Aufeinanderfolgende Tage am selben Ort = ein Stopp (ein Marker).
+// Tagesausflüge (dayTrip) gehören zum Stopp davor und bekommen keine eigene Nummer.
 function buildStops(days) {
   const stops = [];
   for (const d of days) {
     const last = stops[stops.length - 1];
+    if (d.dayTrip && last) { last.days.push(d); (last.trips = last.trips || []).push(d); continue; }
     const same = last && (
       (hasCoords(d) && hasCoords(last) && Math.abs(d.lat - last.lat) < 1e-4 && Math.abs(d.lng - last.lng) < 1e-4) ||
       (!hasCoords(d) && !hasCoords(last) && d.place.trim().toLowerCase() === last.place.trim().toLowerCase())
@@ -221,7 +224,7 @@ function dayCard(d, first) {
       <div class="mo">${fmt(d.date, { month: 'short' })}</div>
     </div>
     <div>
-      <h3>${esc(d.place || 'Ohne Ort')}<small>Tag ${dayDiff(first, d.date) + 1}</small>${hasCoords(d) ? '' : '<span class="tag nomap">nicht auf Karte</span>'}</h3>
+      <h3>${d.dayTrip ? '↪ ' : ''}${esc(d.place || 'Ohne Ort')}<small>Tag ${dayDiff(first, d.date) + 1}</small>${d.dayTrip ? '<span class="tag trip">Tagesausflug</span>' : ''}${hasCoords(d) ? '' : '<span class="tag nomap">nicht auf Karte</span>'}</h3>
       ${acts.length ? `<ul>${acts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       <div class="meta">
         ${d.transport !== 'none' || d.travel ? `<div><span class="ico">${t.icon || '🧭'}</span><span>${esc(d.transport !== 'none' ? t.label : '')}${d.transport !== 'none' && d.travel ? ': ' : ''}${linkify(d.travel)}${d.duration ? ` <span class="tag dur">⏱ ${esc(d.duration)}</span>` : ''}</span></div>` : ''}
@@ -259,18 +262,27 @@ function renderList() {
     const head = document.createElement('li');
     head.className = 'stop-head';
     const n = s.days.length;
-    head.innerHTML = `${s.num ? `<span class="pin">${s.num}</span>` : ''}${esc(s.place || 'Ohne Ort')} · ${n} ${n === 1 ? 'Tag' : 'Tage'}`;
+    const nt = (s.trips || []).length;
+    head.innerHTML = `${s.num ? `<span class="pin">${s.num}</span>` : ''}${esc(s.place || 'Ohne Ort')} · ${n} ${n === 1 ? 'Tag' : 'Tage'}${nt ? ` · davon ${nt} ${nt === 1 ? 'Tagesausflug' : 'Tagesausflüge'}` : ''}`;
     list.appendChild(head);
     // Fotos und Highlights nur beim ersten Besuch eines Ortes zeigen
     const info = shownPlaces.has(s.place) ? null : placeInfoCard(s.place);
     if (info) { list.appendChild(info); shownPlaces.add(s.place); }
-    for (const d of s.days) list.appendChild(dayCard(d, days[0].date));
+    for (const d of s.days) {
+      if (d.dayTrip && !shownPlaces.has(d.place)) {
+        const ti = placeInfoCard(d.place);
+        if (ti) { list.appendChild(ti); shownPlaces.add(d.place); }
+      }
+      list.appendChild(dayCard(d, days[0].date));
+    }
   }
 }
 
 // ---------- Karte ----------
 
-let map, markerLayer, routeLayer, markers = {};
+let map, markerLayer, routeLayer, tripLayer, markers = {};
+const TRIP_MIN_ZOOM = 8; // Tagesausflüge erst beim Heranzoomen zeigen
+function syncTrips() { if (map.getZoom() >= TRIP_MIN_ZOOM) tripLayer.addTo(map); else tripLayer.remove(); }
 
 function initMap() {
   map = L.map('map', { zoomControl: true, zoomSnap: 0.25 }).setView([-7.5, 113], 5);
@@ -281,11 +293,14 @@ function initMap() {
   routeLayer = L.layerGroup().addTo(map);
   map.on('popupopen', wirePopup);
   markerLayer = L.layerGroup().addTo(map);
+  tripLayer = L.layerGroup();
+  map.on('zoomend', syncTrips);
 }
 
 function renderMap(fit) {
   markerLayer.clearLayers();
   routeLayer.clearLayers();
+  tripLayer.clearLayers();
   markers = {};
   const days = sortedDays();
   const stops = buildStops(days).filter(hasCoords);
@@ -302,7 +317,7 @@ function renderMap(fit) {
   }
 
   for (const s of stops) {
-    const active = s.days.some(d => d.id === selectedId);
+    const active = s.days.some(d => d.id === selectedId && !d.dayTrip);
     const icon = L.divIcon({
       className: '', iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
       html: `<div class="marker${active ? ' active' : ''}"><span>${s.num}</span></div>`
@@ -313,6 +328,22 @@ function renderMap(fit) {
       .addTo(markerLayer);
     m.stop = s;
     for (const d of s.days) markers[d.id] = m;
+
+    // Tagesausflüge: kleine unnummerierte Punkte, gestrichelt mit dem Stopp verbunden
+    for (const d of s.trips || []) {
+      if (!hasCoords(d)) continue;
+      L.polyline([[s.lat, s.lng], [d.lat, d.lng]], { color: '#64748b', weight: 2, opacity: .8, dashArray: '3 6', interactive: false }).addTo(tripLayer);
+      const on = d.id === selectedId;
+      const ti = L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -10],
+        html: `<div class="marker-trip${on ? ' active' : ''}"></div>` });
+      const tm = L.marker([d.lat, d.lng], { icon: ti, zIndexOffset: on ? 900 : 0 })
+        .bindTooltip(`Tagesausflug: ${esc(d.place)}`)
+        .bindPopup(() => tripPopup(d, s, days[0].date), { maxWidth: 300, minWidth: 220, autoPanPadding: [20, 20] })
+        .on('click', () => selectDay(d.id, { fromMap: true }))
+        .addTo(tripLayer);
+      tm.tripDay = d;
+      markers[d.id] = tm;
+    }
   }
 
   $('#legend').innerHTML = [...used].filter(k => k !== 'none').map(k => {
@@ -325,6 +356,23 @@ function renderMap(fit) {
     const b = L.latLngBounds(stops.map(s => [s.lat, s.lng]));
     map.fitBounds(b, { padding: [40, 40], maxZoom: 11 });
   }
+  syncTrips();
+}
+
+// Popup eines Tagesausflugs
+function tripPopup(d, s, first) {
+  const info = typeof PLACE_INFO !== 'undefined' && PLACE_INFO[d.place];
+  const hero = info && info.images[0];
+  const acts = (d.activities || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const nr = dayDiff(first, d.date) + 1;
+  return `<div class="pop">
+    ${hero ? `<img class="pop-hero" src="${esc(hero.file)}" alt="${esc(hero.caption)}" data-lb="${esc(d.place)}" data-i="0">` : ''}
+    <div class="pop-head"><span class="pin trip">↪</span><div><b>${esc(d.place)}</b><small>Tagesausflug ab ${esc(s.place)} · Tag ${nr} · ${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div>
+    ${d.travel ? `<div class="pop-row">${TRANSPORT[d.transport]?.icon || '🧭'} <span>${esc(d.travel)}${d.duration ? `<br><small>⏱ ${esc(d.duration)}</small>` : ''}</span></div>` : ''}
+    ${acts.length ? `<div class="pop-day"><ul>${acts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${d.notes ? `<div class="pop-notes">${linkify(d.notes)}</div>` : ''}
+    <div class="pop-actions"><button type="button" data-pop-list="${d.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${d.id}">✎ Bearbeiten</button></div>
+  </div>`;
 }
 
 // Inhalt des Popups: alles, was an diesem Stopp passiert
@@ -346,7 +394,7 @@ function stopPopup(s, first) {
     ${hotels.map(d => `<div class="pop-row">🏨 <span>${esc(d.hotel)} <span class="tag ${d.hotelStatus}">${d.hotelStatus === 'booked' ? 'gebucht' : 'offen'}</span></span></div>`).join('')}
     <div class="pop-days">${s.days.map(d => {
       const acts = (d.activities || '').split('\n').map(x => x.trim()).filter(Boolean);
-      return `<div class="pop-day"><div class="pop-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · Tag ${nr(d)}</div>
+      return `<div class="pop-day"><div class="pop-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · Tag ${nr(d)}${d.dayTrip ? ` · ↪ Tagesausflug: ${esc(d.place)}` : ''}</div>
         ${acts.length ? `<ul>${acts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="pop-muted">Noch nichts geplant</div>'}
         ${d.id !== a.id && d.transport !== 'none' && d.travel ? `<div class="pop-muted">${TRANSPORT[d.transport]?.icon || ''} ${esc(d.travel)}</div>` : ''}</div>`;
     }).join('')}</div>
@@ -358,9 +406,15 @@ function stopPopup(s, first) {
 // Markierung auf der Karte aktualisieren, ohne Marker neu zu bauen (sonst schließt das Popup)
 function highlightMarkers() {
   markerLayer.eachLayer(m => {
-    const on = m.stop && m.stop.days.some(d => d.id === selectedId);
+    const on = m.stop && m.stop.days.some(d => d.id === selectedId && !d.dayTrip);
     m.getElement()?.querySelector('.marker')?.classList.toggle('active', on);
     m.setZIndexOffset(on ? 1000 : 0);
+  });
+  tripLayer.eachLayer(m => {
+    if (!m.tripDay) return;
+    const on = m.tripDay.id === selectedId;
+    m.getElement()?.querySelector('.marker-trip')?.classList.toggle('active', on);
+    m.setZIndexOffset(on ? 900 : 0);
   });
 }
 
@@ -423,7 +477,8 @@ function selectDay(id, { fromMap = false } = {}) {
     const m = markers[id];
     if (m) {
       if (isMobile()) setView('map');
-      map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 9), { duration: .6 });
+      if (m.tripDay) tripLayer.addTo(map);
+      map.flyTo(m.getLatLng(), Math.max(map.getZoom(), m.tripDay ? 10 : 9), { duration: .6 });
       setTimeout(() => m.openPopup(), 650);
     }
   }
@@ -477,6 +532,7 @@ function openForm(id) {
   form.hotelStatus.value = d.hotelStatus || 'open';
   form.hotelNote.value = d.hotelNote || '';
   form.notes.value = d.notes || '';
+  form.dayTrip.checked = !!d.dayTrip;
   $('#placeResults').innerHTML = '';
   updateCoordHint();
   dlg.showModal();
@@ -497,6 +553,7 @@ form.addEventListener('submit', e => {
     hotelNote: form.hotelNote.value.trim(),
     notes: form.notes.value.trim()
   };
+  if (form.dayTrip.checked) data.dayTrip = true;
   if (data.lat === null || data.lng === null) { delete data.lat; delete data.lng; }
   if (editingId) {
     const i = state.days.findIndex(x => x.id === editingId);
