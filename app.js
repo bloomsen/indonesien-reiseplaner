@@ -92,6 +92,7 @@ const TRAVEL_TIMES = [
   ['flight', 'PKN → Yogyakarta (YIA) mit Batik Air oder NAM Air, 1 Umstieg (meist Jakarta)', 'ca. 6–9 h inkl. Umstieg',
    'Kein Nonstop-Flug PKN–YIA. Früh fliegen (Abflug ca. 8 Uhr), dann ist man am Nachmittag in Yogyakarta. Alternative mit Nonstop-Anschluss: Banjarmasin (BDJ) → YIA mit Lion Air/Super Air Jet, aber der Weg von Pangkalan Bun nach Banjarmasin ist lang.'],
   ['none', '', '', ''],
+  ['none', '', '', ''],
   ['car', 'Fahrer Yogyakarta → Borobudur', 'ca. 1 h', ''],
   ['car', 'Fahrer Borobudur → Prambanan, abends zurück nach Yogyakarta', 'ca. 50–75 min + 30 min', ''],
   ['none', '', '', ''],
