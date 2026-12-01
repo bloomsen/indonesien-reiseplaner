@@ -20,6 +20,19 @@ function uid() { return Math.random().toString(36).slice(2, 10); }
 const DEFAULT_START = '2027-07-01';
 
 // Route (27 Tage): Jakarta → Orang-Utans (Borneo) → Yogyakarta (Borobudur, Prambanan) → Lombok → Gili Air → Komodo → Bali (Ubud, Sidemen, Strand im Süden) → Rückflug
+// Ausflugsziele ohne eigenen Tag: erscheinen als unnummerierte Pins beim Spot (Lagen ungefähr)
+// Index = Tag - 1; [Name, Breite, Länge]
+const PINS = {
+  5:  [['Jomblang-Höhle', -8.0256, 110.6489]],
+  12: [['Gili Meno', -8.3517, 116.0575]],
+  14: [['Rinca (Komodowarane)', -8.6417, 119.7083]],
+  15: [['Padar', -8.6528, 119.5819], ['Pink Beach', -8.5990, 119.4967]],
+  19: [['Tegallalang Reisterrassen', -8.4312, 115.2793], ['Tirta Empul', -8.4153, 115.3153], ['Gunung Kawi', -8.4366, 115.3211]],
+  21: [['Muttertempel Besakih', -8.3741, 115.4513], ['Pura Lempuyang', -8.3935, 115.6329]],
+  23: [['Padang Padang Beach', -8.8129, 115.1006], ['Uluwatu-Tempel', -8.8291, 115.0850]],
+  24: [['Melasti-Strand', -8.8467, 115.1633]]
+};
+
 function sampleTrip(start = DEFAULT_START) {
   const P = {
     jakarta:   ['Jakarta (Flughafen)', -6.1256, 106.6559],
@@ -77,13 +90,14 @@ function sampleTrip(start = DEFAULT_START) {
                ...(dayTrip ? { dayTrip: true } : {}) };
     })
   };
+  Object.entries(PINS).forEach(([i, list]) => { if (trip.days[i]) trip.days[i].pins = list.map(([name, lat, lng]) => ({ name, lat, lng })); });
   applyTravelTimes(trip);
   return trip;
 }
 
 // Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
 // [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
-const PLAN_VERSION = 8;
+const PLAN_VERSION = 9;
 const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
 const TRAVEL_TIMES = [
   ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',
@@ -178,7 +192,10 @@ function buildStops(days) {
     else stops.push({ place: d.place, lat: d.lat, lng: d.lng, days: [d] });
   }
   let n = 0;
-  for (const s of stops) s.num = hasCoords(s) ? ++n : null;
+  for (const s of stops) {
+    s.num = hasCoords(s) ? ++n : null;
+    s.pins = s.days.flatMap(d => (d.pins || []).filter(hasCoords).map(p => ({ ...p, day: d })));
+  }
   return stops;
 }
 
@@ -230,6 +247,7 @@ function dayCard(d, first) {
         ${d.transport !== 'none' || d.travel ? `<div><span class="ico">${t.icon || '🧭'}</span><span>${esc(d.transport !== 'none' ? t.label : '')}${d.transport !== 'none' && d.travel ? ': ' : ''}${linkify(d.travel)}${d.duration ? ` <span class="tag dur">⏱ ${esc(d.duration)}</span>` : ''}</span></div>` : ''}
         ${d.hotelStatus !== 'none' ? `<div><span class="ico">🏨</span><span>${esc(d.hotel || 'Unterkunft')}${hotelTag}${d.hotelNote ? ` · ${linkify(d.hotelNote)}` : ''}</span></div>` : ''}
       </div>
+      ${(d.pins || []).length ? `<div class="pins-line">📍 Ausflugsziele: ${d.pins.map(p => esc(p.name)).join(' · ')}</div>` : ''}
       ${d.notes ? `<div class="notes">${linkify(d.notes)}</div>` : ''}
     </div>
     <button class="edit-btn" aria-label="Bearbeiten" data-edit="${d.id}">✎</button>`;
@@ -326,6 +344,19 @@ function renderMap(fit) {
     m.stop = s;
     for (const d of s.days) markers[d.id] = m;
 
+    // Ausflugsziele ohne eigenen Tag: unnummerierte Pins, gestrichelt mit dem Stopp verbunden
+    for (const p of s.pins) {
+      L.polyline([[s.lat, s.lng], [p.lat, p.lng]], { color: '#64748b', weight: 2, opacity: .8, dashArray: '3 6', interactive: false }).addTo(tripLayer);
+      const on = p.day.id === selectedId;
+      const pi = L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 24], popupAnchor: [0, -22],
+        html: `<div class="marker trip${on ? ' active' : ''}"><span></span></div>` });
+      const pm = L.marker([p.lat, p.lng], { icon: pi, zIndexOffset: on ? 900 : 0 })
+        .bindTooltip(esc(p.name))
+        .bindPopup(() => pinPopup(p, s, days[0].date), { maxWidth: 280, minWidth: 200, autoPanPadding: [20, 20] })
+        .addTo(tripLayer);
+      pm.pinDay = p.day;
+    }
+
     // Tagesausflüge: kleine unnummerierte Punkte, gestrichelt mit dem Stopp verbunden
     for (const d of s.trips || []) {
       if (!hasCoords(d)) continue;
@@ -353,6 +384,15 @@ function renderMap(fit) {
     const b = L.latLngBounds(stops.map(s => [s.lat, s.lng]));
     map.fitBounds(b, { padding: [40, 40], maxZoom: 11 });
   }
+}
+
+// Popup eines Ausflugsziels
+function pinPopup(p, s, first) {
+  const nr = dayDiff(first, p.day.date) + 1;
+  return `<div class="pop">
+    <div class="pop-head"><span class="pin trip">↪</span><div><b>${esc(p.name)}</b><small>Ausflug ab ${esc(s.place)} · Tag ${nr} · ${fmt(p.day.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div>
+    <div class="pop-actions"><button type="button" data-pop-list="${p.day.id}">Im Plan zeigen</button></div>
+  </div>`;
 }
 
 // Popup eines Tagesausflugs
@@ -392,6 +432,7 @@ function stopPopup(s, first) {
       const acts = (d.activities || '').split('\n').map(x => x.trim()).filter(Boolean);
       return `<div class="pop-day"><div class="pop-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · Tag ${nr(d)}${d.dayTrip ? ` · ↪ Tagesausflug: ${esc(d.place)}` : ''}</div>
         ${acts.length ? `<ul>${acts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="pop-muted">Noch nichts geplant</div>'}
+        ${(d.pins || []).length ? `<div class="pop-muted">📍 ${d.pins.map(p => esc(p.name)).join(' · ')}</div>` : ''}
         ${d.id !== a.id && d.transport !== 'none' && d.travel ? `<div class="pop-muted">${TRANSPORT[d.transport]?.icon || ''} ${esc(d.travel)}</div>` : ''}</div>`;
     }).join('')}</div>
     ${notes.length ? `<div class="pop-notes">${notes.map(linkify).join('<br>')}</div>` : ''}
@@ -407,8 +448,9 @@ function highlightMarkers() {
     m.setZIndexOffset(on ? 1000 : 0);
   });
   tripLayer.eachLayer(m => {
-    if (!m.tripDay) return;
-    const on = m.tripDay.id === selectedId;
+    const day = m.tripDay || m.pinDay;
+    if (!day) return;
+    const on = day.id === selectedId;
     m.getElement()?.querySelector('.marker')?.classList.toggle('active', on);
     m.setZIndexOffset(on ? 900 : 0);
   });
@@ -549,6 +591,8 @@ form.addEventListener('submit', e => {
     notes: form.notes.value.trim()
   };
   if (form.dayTrip.checked) data.dayTrip = true;
+  const prev = editingId && state.days.find(x => x.id === editingId);
+  if (prev && prev.pins) data.pins = prev.pins;
   if (data.lat === null || data.lng === null) { delete data.lat; delete data.lng; }
   if (editingId) {
     const i = state.days.findIndex(x => x.id === editingId);
