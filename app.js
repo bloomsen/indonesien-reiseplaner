@@ -309,17 +309,13 @@ function initMap() {
     maxZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
-  // Zweifinger-Zoom schneller: der Zoomweg einer Pinch-Geste wird verstärkt.
-  // Aktiv, solange Leaflets eigener Pinch-Handler eine Geste verarbeitet (_zooming).
-  const PINCH_BOOST = 6;
-  const baseScaleZoom = map.getScaleZoom.bind(map);
-  map.getScaleZoom = (scale, fromZoom) => {
-    const z = baseScaleZoom(scale, fromZoom);
-    const pinching = map.touchZoom && map.touchZoom._zooming;
-    if (!pinching || !Number.isFinite(z)) return z;
-    const f = fromZoom === undefined ? map.getZoom() : fromZoom;
-    return f + (z - f) * PINCH_BOOST;
-  };
+  // Trackpad-Pinch am Desktop (kommt als Wheel-Event mit ctrlKey) soll schneller zoomen.
+  // Touch-Pinch auf dem Handy bleibt unverändert (Leaflet-Standard).
+  const WHEEL_PX_NORMAL = map.options.wheelPxPerZoomLevel;
+  const WHEEL_PX_PINCH = 12;
+  map.getContainer().addEventListener('wheel', e => {
+    map.options.wheelPxPerZoomLevel = e.ctrlKey ? WHEEL_PX_PINCH : WHEEL_PX_NORMAL;
+  }, { capture: true, passive: true });
   routeLayer = L.layerGroup().addTo(map);
   map.on('popupopen', wirePopup);
   markerLayer = L.layerGroup().addTo(map);
