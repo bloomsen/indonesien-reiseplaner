@@ -1,5 +1,5 @@
 // Service Worker: App offline verfügbar machen, besuchte Kartenkacheln zwischenspeichern.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const APP_CACHE = 'reiseplan-app-' + VERSION;
 const TILE_CACHE = 'reiseplan-tiles';
 const APP_FILES = [
@@ -13,10 +13,11 @@ const MAX_TILES = 1500;
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(APP_CACHE);
-    await c.addAll(APP_FILES);
+    // cache: 'reload' umgeht den HTTP-Cache des Browsers (GitHub Pages cached Dateien ca. 10 Minuten)
+    await c.addAll(APP_FILES.map(f => new Request(f, { cache: 'reload' })));
     // Fotos aus data.js zusätzlich vorab laden (Fehler hier sollen die Installation nicht stoppen)
     try {
-      const txt = await (await fetch('data.js')).text();
+      const txt = await (await fetch('data.js', { cache: 'reload' })).text();
       const imgs = [...new Set(txt.match(/img\/[\w-]+\.jpg/g) || [])];
       await Promise.all(imgs.map(u => c.add(u).catch(() => {})));
     } catch (err) {}
@@ -60,7 +61,7 @@ self.addEventListener('fetch', e => {
 
   // App-Dateien: Netz zuerst (damit Updates ankommen), offline aus dem Cache
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, url.origin === location.origin ? { cache: 'no-cache' } : undefined).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(APP_CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
