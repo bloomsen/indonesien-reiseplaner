@@ -309,19 +309,17 @@ function initMap() {
     maxZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
-  // Zweifinger-Zoom schneller: der Zoomweg einer Pinch-Geste wird verstärkt
-  const PINCH_BOOST = 5;
+  // Zweifinger-Zoom schneller: der Zoomweg einer Pinch-Geste wird verstärkt.
+  // Aktiv, solange Leaflets eigener Pinch-Handler eine Geste verarbeitet (_zooming).
+  const PINCH_BOOST = 6;
   const baseScaleZoom = map.getScaleZoom.bind(map);
   map.getScaleZoom = (scale, fromZoom) => {
     const z = baseScaleZoom(scale, fromZoom);
-    if (!map._pinchBoost || !Number.isFinite(z)) return z;
+    const pinching = map.touchZoom && map.touchZoom._zooming;
+    if (!pinching || !Number.isFinite(z)) return z;
     const f = fromZoom === undefined ? map.getZoom() : fromZoom;
     return f + (z - f) * PINCH_BOOST;
   };
-  const mapEl = map.getContainer();
-  mapEl.addEventListener('touchstart', e => { map._pinchBoost = e.touches.length === 2; }, { capture: true, passive: true });
-  mapEl.addEventListener('touchend', e => { if (e.touches.length < 2) setTimeout(() => { map._pinchBoost = false; }, 0); }, { capture: true, passive: true });
-  mapEl.addEventListener('touchcancel', () => { map._pinchBoost = false; }, { capture: true, passive: true });
   routeLayer = L.layerGroup().addTo(map);
   map.on('popupopen', wirePopup);
   markerLayer = L.layerGroup().addTo(map);
