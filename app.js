@@ -19,13 +19,12 @@ function uid() { return Math.random().toString(36).slice(2, 10); }
 
 const DEFAULT_START = '2027-07-01';
 
-// Route (27 Tage): Jakarta → Orang-Utans (Borneo) → Bromo → Yogyakarta (Borobudur, Prambanan) → Bali → Gili Air → Komodo → Strand im Süden Balis
+// Route (27 Tage): Jakarta → Orang-Utans (Borneo) → Yogyakarta (Borobudur, Prambanan) → Bali → Gili Air → Komodo → Strand im Süden Balis
 function sampleTrip(start = DEFAULT_START) {
   const P = {
     jakarta:   ['Jakarta (Flughafen)', -6.1256, 106.6559],
     tputing:   ['Tanjung Puting (Borneo)', -2.7600, 111.9200],
     pbun:      ['Pangkalan Bun', -2.6860, 111.6250],
-    bromo:     ['Cemoro Lawang (Bromo)', -7.9302, 112.9520],
     yogya:     ['Yogyakarta', -7.7956, 110.3695],
     borobudur: ['Borobudur', -7.6079, 110.2038],
     prambanan: ['Prambanan', -7.7520, 110.4915],
@@ -43,9 +42,9 @@ function sampleTrip(start = DEFAULT_START) {
     ['tputing', 'Klotok-Tour Tag 1: Fahrt auf dem Sekonyer-Fluss\nFütterung im Camp Tanjung Harapan\nNasenaffen am Ufer bei Sonnenuntergang', 'Auf dem Klotok (Schlafen an Deck mit Moskitonetz)', 'open', 'Klotok-Tour 3 Tage / 2 Nächte – 1–2 Monate vorher buchen (Juli ist Hochsaison). Guide, Koch und Parkgebühren meist inklusive.'],
     ['tputing', 'Fütterung Pondok Tanggui\nCamp Leakey: Orang-Utans, Dschungelwanderung\nGlühwürmchen am Fluss', 'Auf dem Klotok', 'open', ''],
     ['pbun', 'Letzter Morgen am Fluss, Vögel & Gibbons\nMittags zurück nach Kumai', 'Hotel in Pangkalan Bun', 'open', 'Für den Flug am nächsten Morgen: Flughafen liegt nur wenige Minuten entfernt.'],
-    ['bromo', 'Ankommen am Kraterrand, Abendlicht über der Caldera\nFrüh schlafen – Aufbruch gegen 3:30 Uhr', 'Lodge am Kraterrand in Cemoro Lawang', 'open', 'Warme Kleidung! Nachts kann es unter 5 °C werden.'],
-    ['yogya', 'Früh: Bromo-Sonnenaufgang (Penanjakan / King Kong Hill)\nSandmeer und Kraterrand, danach Abfahrt\nAbends ankommen, Streetfood (Gudeg probieren)', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
-    ['yogya', 'Kraton (Sultanspalast)\nWasserschloss Taman Sari\nBatik-Workshop', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
+    ['yogya', 'Ankunft in Yogyakarta, einchecken\nAbends Streetfood (Gudeg probieren)', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
+    ['yogya', 'Freier Tag nach der Borneo-Tour: ausruhen, Malioboro oder Kraton (Sultanspalast)', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Tage noch nicht endgültig aufgeteilt – durch den Wegfall von Bromo und der Zugfahrt ist hier ein Tag frei geworden.'],
+    ['yogya', 'Wasserschloss Taman Sari\nBatik-Workshop', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
     ['borobudur', 'Sonnenaufgang vom Setumbu-Hügel mit Blick auf Borobudur\nBorobudur-Tempel mit Guide\nFahrradtour durch die Dörfer', 'Unterkunft nahe Borobudur', 'open', 'Tickets für den Aufstieg auf den Tempel vorab online buchen – begrenztes Tageskontingent, feste Zeitfenster.'],
     ['prambanan', 'Prambanan-Tempelanlage\nPlaosan- und Sewu-Tempel\nSonnenuntergang am Ratu Boko\nRamayana-Ballett vor Prambanan', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Ramayana-Ballett läuft in der Trockenzeit auf der Freilichtbühne – Spieltage vorher prüfen und Tickets reservieren.'],
     ['yogya', 'Merapi-Jeeptour am Vulkan\nNachmittags frei, Massage', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Alternative: Jomblang-Höhle (Lichtstrahl gegen Mittag). Flug nach Bali am nächsten Tag früh buchen.'],
@@ -82,7 +81,7 @@ function sampleTrip(start = DEFAULT_START) {
 
 // Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
 // [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
-const PLAN_VERSION = 4;
+const PLAN_VERSION = 5;
 const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
 const TRAVEL_TIMES = [
   ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',
@@ -90,10 +89,8 @@ const TRAVEL_TIMES = [
   ['flight', 'CGK → Pangkalan Bun (PKN) mit Batik Air oder NAM Air, Auto zum Hafen Kumai, dann mit dem Klotok flussaufwärts', 'ca. 1¼ h Flug + 20 min Auto', ''],
   ['none', '', '', ''],
   ['boat', 'Klotok zurück nach Kumai, Auto nach Pangkalan Bun', 'ca. 2 h Boot + 20 min Auto', ''],
-  ['flight', 'PKN → Surabaya (SUB) mit Batik Air oder NAM Air, dann Fahrer nach Cemoro Lawang', 'ca. 1 h 10 min Flug + 4 h Auto',
-   'Laut Aggregatoren fliegt PKN–SUB nur wenige Male pro Woche – Flugplan früh prüfen, sonst Umweg über Jakarta oder Semarang.'],
-  ['train', 'Fahrer Cemoro Lawang → Probolinggo (ca. 1½ h), dann Zug nach Yogyakarta', 'ca. 1½ h Auto + 7–8½ h Zug',
-   'Zugzeiten ab Probolinggo bei KAI (kai.id) prüfen. Alternative: Fahrer direkt von Bromo nach Yogyakarta, ca. 9–10 h.'],
+  ['flight', 'PKN → Yogyakarta (YIA) mit Batik Air oder NAM Air, 1 Umstieg (meist Jakarta)', 'ca. 6–9 h inkl. Umstieg',
+   'Kein Nonstop-Flug PKN–YIA. Früh fliegen (Abflug ca. 8 Uhr), dann ist man am Nachmittag in Yogyakarta. Alternative mit Nonstop-Anschluss: Banjarmasin (BDJ) → YIA mit Lion Air/Super Air Jet, aber der Weg von Pangkalan Bun nach Banjarmasin ist lang.'],
   ['none', '', '', ''],
   ['car', 'Fahrer Yogyakarta → Borobudur', 'ca. 1 h', ''],
   ['car', 'Fahrer Borobudur → Prambanan, abends zurück nach Yogyakarta', 'ca. 50–75 min + 30 min', ''],
@@ -143,7 +140,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
     if (s && Array.isArray(s.days) && s.title !== 'Indonesien 2027 (Beispiel)') {
       if (s.title === 'Indonesien – 4 Wochen' && (s.planVersion || 1) < PLAN_VERSION) {
-        // Route wurde neu geplant (ohne Ijen, schnellere Verbindungen): alten Plan sichern, neuen mit gleichem Startdatum anlegen
+        // Route wurde neu geplant (ohne Ijen, ohne Bromo, Direktflug nach Yogyakarta): alten Plan sichern, neuen mit gleichem Startdatum anlegen
         try { localStorage.setItem(STORE_KEY + '-backup', JSON.stringify(s)); } catch (e) {}
         const first = [...s.days].map(d => d.date).sort()[0];
         return sampleTrip(first || DEFAULT_START);

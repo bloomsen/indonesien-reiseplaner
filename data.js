@@ -139,31 +139,6 @@ const PLACE_INFO = {
    }
   ]
  },
- "Cemoro Lawang (Bromo)": {
-  "summary": "Aktiver Vulkan in einer Mondlandschaft aus Sandmeer und Kratern.",
-  "highlights": [
-   "Sonnenaufgang vom Aussichtspunkt Penanjakan",
-   "Zu Fuß oder zu Pferd durch das Sandmeer zum Kraterrand",
-   "Blick auf Krater, Rauch und den Semeru im Hintergrund",
-   "Nachts sehr kalt – warme Jacke einpacken"
-  ],
-  "images": [
-   {
-    "file": "img/bromo-1.jpg",
-    "caption": "Sonnenaufgang vom Penanjakan",
-    "artist": "Dare2Leap",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Mount_Penanjakan_(Bromo-Tengger-Semeru)_at_sunrise_2.jpg"
-   },
-   {
-    "file": "img/bromo-2.jpg",
-    "caption": "Am Kraterrand des Bromo",
-    "artist": "Jakub Hałun",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Crater_of_Mount_Bromo,_Java,_Indonesia,_20220820_0558_9456.jpg"
-   }
-  ]
- },
  "Ubud, Bali": {
   "summary": "Kulturzentrum Balis zwischen Reisterrassen, Tempeln und Künstlern.",
   "highlights": [
