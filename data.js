@@ -178,17 +178,9 @@ const PLACE_INFO = {
   "highlights": [
    "Wanderungen durch Reisfelder mit Blick auf den Gunung Agung",
    "Besakih: der Muttertempel Balis am Vulkan",
-   "Lempuyang: das berühmte „Tor des Himmels“ (früh kommen, viel Andrang)",
    "Handweberei: Songket und Ikat"
   ],
   "images": [
-   {
-    "file": "img/sidemen-1.jpg",
-    "caption": "„Tor des Himmels“ am Pura Lempuyang",
-    "artist": "Chainwit.",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%22Heaven_Gate%22_Pura_Lempuyang.jpg"
-   },
    {
     "file": "img/sidemen-2.jpg",
     "caption": "Muttertempel Besakih am Vulkan Agung",
@@ -197,6 +189,22 @@ const PLACE_INFO = {
     "page": "https://commons.wikimedia.org/wiki/File:Mother_Temple_of_Besakih.jpg"
    }
   ]
+ },
+ "Lombok-Süd (Kuta)": {
+  "summary": "Strände im Süden Lomboks, nur eine kurze Fahrt vom Flughafen.",
+  "highlights": [
+   "Tanjung Aan und Selong Belanak: Strände zum Baden",
+   "Sonnenuntergang am Strand"
+  ],
+  "images": []
+ },
+ "Flores: Insel vor Labuan Bajo": {
+  "summary": "Strandtag auf einer kleinen Insel vor Labuan Bajo – Insel und Unterkunft noch offen.",
+  "highlights": [
+   "Strand und Schnorcheln",
+   "Puffer, falls sich die Komodo-Tour verschiebt"
+  ],
+  "images": []
  },
  "Gili Air": {
   "summary": "Autofreie Insel – ruhiger als Gili Trawangan, mit Strand rundherum.",
