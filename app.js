@@ -315,7 +315,30 @@ function initMap() {
   const WHEEL_ZOOM_PER_PX = 0.06;   // Zoomstufen pro Pixel deltaY (größer = schneller)
   const GESTURE_ZOOM_GAIN = 3;      // Safari: Zoomstufen pro Verdopplung des Fingerabstands
   const mapBox = map.getContainer();
-  let pz = null, pzTime = 0;
+  // Flackerfrei: wie Leaflets eigener Touch-Pinch nur _move mit pinch-Flag (Kacheln bleiben
+  // stehen, bis die Geste endet), höchstens einmal pro Frame, am Ende einmal _moveEnd.
+  let pz = null, pzTime = 0, pzActive = false, pzEndTimer = null, pzPoint = null, pzRaf = 0;
+  const clampZoom = z => Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), z));
+  const applyZoom = () => {
+    pzRaf = 0;
+    if (pz === null || !pzPoint) return;
+    const zoom = pz, point = pzPoint;
+    const half = map.getSize().divideBy(2);
+    const offset = point.subtract(half).multiplyBy(1 - 1 / map.getZoomScale(zoom, map.getZoom()));
+    const center = map.containerPointToLatLng(half.add(offset));
+    map._move(center, zoom, { pinch: true });
+  };
+  const pinchTo = (point, zoom) => {
+    if (!pzActive) { pzActive = true; map._stop(); map._moveStart(true, false); }
+    pz = clampZoom(zoom); pzPoint = point;
+    if (!pzRaf) pzRaf = requestAnimationFrame(applyZoom);
+    clearTimeout(pzEndTimer);
+    pzEndTimer = setTimeout(() => {
+      if (pzRaf) { cancelAnimationFrame(pzRaf); applyZoom(); }
+      pzActive = false; pz = null;
+      map._moveEnd(true);
+    }, 150);
+  };
   const pointOf = e => map.mouseEventToContainerPoint(e);
   mapBox.addEventListener('wheel', e => {
     if (!e.ctrlKey) return;
@@ -324,15 +347,13 @@ function initMap() {
     if (pz === null || now - pzTime > 250) pz = map.getZoom();
     pzTime = now;
     const unit = e.deltaMode === 1 ? 16 : 1;
-    pz = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), pz - e.deltaY * unit * WHEEL_ZOOM_PER_PX));
-    map.setZoomAround(pointOf(e), pz, { animate: false });
+    pinchTo(pointOf(e), pz - e.deltaY * unit * WHEEL_ZOOM_PER_PX);
   }, { capture: true, passive: false });
   let gStart = 0;
   mapBox.addEventListener('gesturestart', e => { e.preventDefault(); gStart = map.getZoom(); }, { passive: false });
   mapBox.addEventListener('gesturechange', e => {
     e.preventDefault();
-    const z = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), gStart + Math.log2(e.scale) * GESTURE_ZOOM_GAIN));
-    map.setZoomAround(pointOf(e), z, { animate: false });
+    pinchTo(pointOf(e), gStart + Math.log2(e.scale) * GESTURE_ZOOM_GAIN);
   }, { passive: false });
   mapBox.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
   routeLayer = L.layerGroup().addTo(map);
