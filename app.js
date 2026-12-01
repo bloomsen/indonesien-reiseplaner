@@ -309,13 +309,32 @@ function initMap() {
     maxZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
-  // Trackpad-Pinch am Desktop (kommt als Wheel-Event mit ctrlKey) soll schneller zoomen.
+  // Trackpad-Pinch am Desktop: eigener, direkter Zoom statt Leaflets gedämpftem Mausrad-Zoom.
+  // Chrome/Edge senden Pinch als wheel mit ctrlKey, Safari als gesturestart/-change.
   // Touch-Pinch auf dem Handy bleibt unverändert (Leaflet-Standard).
-  const WHEEL_PX_NORMAL = map.options.wheelPxPerZoomLevel;
-  const WHEEL_PX_PINCH = 12;
-  map.getContainer().addEventListener('wheel', e => {
-    map.options.wheelPxPerZoomLevel = e.ctrlKey ? WHEEL_PX_PINCH : WHEEL_PX_NORMAL;
-  }, { capture: true, passive: true });
+  const WHEEL_ZOOM_PER_PX = 0.06;   // Zoomstufen pro Pixel deltaY (größer = schneller)
+  const GESTURE_ZOOM_GAIN = 3;      // Safari: Zoomstufen pro Verdopplung des Fingerabstands
+  const mapBox = map.getContainer();
+  let pz = null, pzTime = 0;
+  const pointOf = e => map.mouseEventToContainerPoint(e);
+  mapBox.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault(); e.stopPropagation();
+    const now = performance.now();
+    if (pz === null || now - pzTime > 250) pz = map.getZoom();
+    pzTime = now;
+    const unit = e.deltaMode === 1 ? 16 : 1;
+    pz = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), pz - e.deltaY * unit * WHEEL_ZOOM_PER_PX));
+    map.setZoomAround(pointOf(e), pz, { animate: false });
+  }, { capture: true, passive: false });
+  let gStart = 0;
+  mapBox.addEventListener('gesturestart', e => { e.preventDefault(); gStart = map.getZoom(); }, { passive: false });
+  mapBox.addEventListener('gesturechange', e => {
+    e.preventDefault();
+    const z = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), gStart + Math.log2(e.scale) * GESTURE_ZOOM_GAIN));
+    map.setZoomAround(pointOf(e), z, { animate: false });
+  }, { passive: false });
+  mapBox.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
   routeLayer = L.layerGroup().addTo(map);
   map.on('popupopen', wirePopup);
   markerLayer = L.layerGroup().addTo(map);
