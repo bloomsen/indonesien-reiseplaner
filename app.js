@@ -307,7 +307,7 @@ function initMap() {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
   // Zweifinger-Zoom schneller: der Zoomweg einer Pinch-Geste wird verstärkt
-  const PINCH_BOOST = 2.5;
+  const PINCH_BOOST = 5;
   const baseScaleZoom = map.getScaleZoom.bind(map);
   map.getScaleZoom = (scale, fromZoom) => {
     const z = baseScaleZoom(scale, fromZoom);
