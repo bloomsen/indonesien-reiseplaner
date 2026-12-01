@@ -44,11 +44,11 @@ function sampleTrip(start = DEFAULT_START) {
     ['tputing', 'Fütterung Pondok Tanggui\nCamp Leakey: Orang-Utans, Dschungelwanderung\nGlühwürmchen am Fluss', 'Auf dem Klotok', 'open', ''],
     ['pbun', 'Letzter Morgen am Fluss, Vögel & Gibbons\nMittags zurück nach Kumai', 'Hotel in Pangkalan Bun', 'open', 'Für den Flug am nächsten Morgen: Flughafen liegt nur wenige Minuten entfernt.'],
     ['yogya', 'Ankunft in Yogyakarta, einchecken\nAbends Streetfood (Gudeg probieren)', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
-    ['yogya', 'Freier Tag nach der Borneo-Tour: ausruhen, Malioboro oder Kraton (Sultanspalast)', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Tage noch nicht endgültig aufgeteilt – durch den Wegfall von Bromo und der Zugfahrt ist hier ein Tag frei geworden.'],
+    ['yogya', 'Jomblang-Höhle (Lichtstrahl gegen Mittag)\nAlternativ: ausruhen nach der Borneo-Tour, Malioboro oder Kraton (Sultanspalast)', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Jomblang-Höhle früh buchen (begrenzte Plätze, Lichtstrahl nur gegen Mittag). Tage noch nicht endgültig aufgeteilt – durch den Wegfall von Bromo und der Zugfahrt ist hier ein Tag frei geworden.'],
     ['yogya', 'Wasserschloss Taman Sari\nBatik-Workshop', 'Hotel in Prawirotaman, Yogyakarta', 'open', ''],
     ['borobudur', 'Sonnenaufgang vom Setumbu-Hügel mit Blick auf Borobudur\nBorobudur-Tempel mit Guide\nFahrradtour durch die Dörfer', 'Unterkunft nahe Borobudur', 'open', 'Tickets für den Aufstieg auf den Tempel vorab online buchen – begrenztes Tageskontingent, feste Zeitfenster.'],
     ['prambanan', 'Prambanan-Tempelanlage\nPlaosan- und Sewu-Tempel\nSonnenuntergang am Ratu Boko\nRamayana-Ballett vor Prambanan', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Ramayana-Ballett läuft in der Trockenzeit auf der Freilichtbühne – Spieltage vorher prüfen und Tickets reservieren.'],
-    ['lombok', 'Vormittags: Merapi-Jeeptour am Vulkan (früh starten)\nNachmittags Flug nach Lombok, Abendessen', 'Hotel in Lombok nahe Flughafen', 'open', 'Alternative, falls die Jeeptour zeitlich zu knapp wird: Jomblang-Höhle oder ausschlafen und Massage.'],
+    ['lombok', 'Vormittags: Merapi-Jeeptour am Vulkan (früh starten)\nNachmittags Flug nach Lombok, Abendessen', 'Hotel in Lombok nahe Flughafen', 'open', 'Alternative, falls die Jeeptour zeitlich zu knapp wird: ausschlafen und Massage.'],
     ['giliair', '🏖️ Strandtag 1: ankommen, Strand, Sonnenuntergang', 'Bungalow am Strand, Gili Air', 'open', 'Keine Autos auf den Gilis – Fahrrad oder zu Fuß.'],
     ['giliair', '🏖️ Strandtag 2: Schnorcheln mit Meeresschildkröten', 'Bungalow am Strand, Gili Air', 'open', ''],
     ['giliair', '🏖️ Strandtag 3: Rad- oder Schnorchelausflug nach Gili Meno', 'Bungalow am Strand, Gili Air', 'open', ''],
@@ -82,7 +82,7 @@ function sampleTrip(start = DEFAULT_START) {
 
 // Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
 // [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
-const PLAN_VERSION = 6;
+const PLAN_VERSION = 7;
 const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
 const TRAVEL_TIMES = [
   ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',

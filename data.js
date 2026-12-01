@@ -56,7 +56,8 @@ const PLACE_INFO = {
    "Taman Sari: ehemaliges Wasserschloss",
    "Malioboro: Straßenmärkte und Gudeg probieren",
    "Batik-Workshop, z. B. in Prawirotaman",
-   "Jeeptour durch die Lavafelder des Merapi"
+   "Jeeptour durch die Lavafelder des Merapi",
+   "Jomblang-Höhle: Einsturzhöhle mit Lichtstrahl gegen Mittag"
   ],
   "images": [
    {
