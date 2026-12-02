@@ -827,7 +827,7 @@ async function searchPlace() {
 
 // ---------- Menü, Import/Export ----------
 
-$('#menuBtn').onclick = e => { e.stopPropagation(); $('#menu').hidden = !$('#menu').hidden; };
+$('#menuBtn')?.addEventListener('click', e => { e.stopPropagation(); $('#menu').hidden = !$('#menu').hidden; });
 document.addEventListener('click', () => { $('#menu').hidden = true; });
 
 $('#menu').addEventListener('click', e => {
