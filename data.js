@@ -194,6 +194,8 @@ const PLACE_INFO = {
   "summary": "Strände im Süden Lomboks, nur eine kurze Fahrt vom Flughafen.",
   "highlights": [
    "Tanjung Aan und Selong Belanak: Strände zum Baden",
+   "Gua Sumur: Fledermaushöhle mit Lichtstrahlen, abends fliegen die Fledermäuse aus",
+   "Benang Kelambu: Vorhang-Wasserfall am Fuß des Rinjani (Tagesausflug)",
    "Sonnenuntergang am Strand"
   ],
   "images": []

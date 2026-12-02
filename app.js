@@ -25,7 +25,8 @@ const DEFAULT_START = '2027-07-01';
 const PINS = {
   5:  [['Jomblang-Höhle', -8.0256, 110.6489]],
   10: [['Tanjung Aan', -8.9026, 116.3345]],
-  11: [['Selong Belanak', -8.8667, 116.1667]],
+  11: [['Selong Belanak', -8.8667, 116.1667], ['Gua Sumur (Fledermaushöhle)', -8.8700, 116.2750]],
+  12: [['Benang Kelambu Wasserfall', -8.4890, 116.3880]],
   15: [['Gili Meno', -8.3517, 116.0575]],
   19: [['Rinca (Komodowarane)', -8.6417, 119.7083]],
   20: [['Padar', -8.6528, 119.5819], ['Pink Beach', -8.5990, 119.4967]],
@@ -63,8 +64,8 @@ function sampleTrip(start = DEFAULT_START) {
     ['prambanan', 'Prambanan-Tempelanlage\nPlaosan- und Sewu-Tempel\nSonnenuntergang am Ratu Boko\nRamayana-Ballett vor Prambanan', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Ramayana-Ballett läuft in der Trockenzeit auf der Freilichtbühne – Spieltage vorher prüfen und Tickets reservieren.', true],
     ['lombok', 'Vormittags: Merapi-Jeeptour am Vulkan (früh starten)\nNachmittags Flug nach Lombok, Abendessen', 'Hotel in Lombok nahe Flughafen', 'open', 'Alternative, falls die Jeeptour zeitlich zu knapp wird: ausschlafen und Massage.'],
     ['lombokSued', '🏖️ Strandtag 1: Tanjung Aan\nSonnenuntergang am Strand', 'Unterkunft in Kuta Lombok', 'open', 'Strände und Unterkunft noch auswählen.'],
-    ['lombokSued', '🏖️ Strandtag 2: Selong Belanak, Surfkurs für Anfänger möglich', 'Unterkunft in Kuta Lombok', 'open', ''],
-    ['lombokSued', '🏖️ Strandtag 3: Strand nach Wahl, Massage, Sonnenuntergang', 'Unterkunft in Kuta Lombok', 'open', ''],
+    ['lombokSued', '🏖️ Strandtag 2: Selong Belanak, Surfkurs für Anfänger möglich\nGua Sumur (Fledermaushöhle) mit Lichtstrahlen gegen Mittag, Fledermäuse fliegen gegen 18 Uhr aus', 'Unterkunft in Kuta Lombok', 'open', 'Gua Sumur liegt etwa 10 Minuten von Kuta, gehört zum Höhlensystem Goa Bangkang. Feste Schuhe, es riecht stark nach Fledermäusen.'],
+    ['lombokSued', 'Ausflug zum Wasserfall Benang Kelambu (Vorhang-Wasserfall) und Benang Stokel am Fuß des Rinjani\nAbends Strand und Sonnenuntergang', 'Unterkunft in Kuta Lombok', 'open', 'Etwa 1½ h Fahrt je Strecke, am besten mit Fahrer; geführte Tagestouren ab Kuta gibt es auch. Eintritt für beide Wasserfälle zusammen.'],
     ['giliair', '🏖️ Strandtag 1: ankommen, Strand, Sonnenuntergang', 'Bungalow am Strand, Gili Air', 'open', 'Keine Autos auf den Gilis – Fahrrad oder zu Fuß.'],
     ['giliair', '🏖️ Strandtag 2: Schnorcheln mit Meeresschildkröten', 'Bungalow am Strand, Gili Air', 'open', ''],
     ['giliair', '🏖️ Strandtag 3: Rad- oder Schnorchelausflug nach Gili Meno', 'Bungalow am Strand, Gili Air', 'open', ''],
@@ -97,7 +98,7 @@ function sampleTrip(start = DEFAULT_START) {
 
 // Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
 // [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
-const PLAN_VERSION = 12;
+const PLAN_VERSION = 13;
 const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
 const TRAVEL_TIMES = [
   ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',
@@ -115,7 +116,7 @@ const TRAVEL_TIMES = [
    'Super Air Jet fliegt YIA–LOP nonstop, laut Fahrplänen nur etwa 1× täglich am späten Nachmittag/Abend (Ankunft ca. 20 Uhr) – Zeiten für Juli prüfen und früh buchen.'],
   ['car', 'Fahrer Lombok-Flughafen → Kuta Lombok', 'ca. 30–45 min (Richtwert)', ''],
   ['none', '', '', ''],
-  ['none', '', '', ''],
+  ['car', 'Tagesausflug: Fahrer Kuta Lombok → Benang Kelambu und zurück', 'ca. 1½ h je Strecke (Richtwert)', ''],
   ['boat', 'Fahrer Kuta Lombok → Bangsal, Boot → Gili Air', 'ca. 3 h Auto + ca. 20 min Boot (Richtwert)',
    'Öffentliche Boote ab Bangsal fahren meist nur bis ca. 16 Uhr – früh los. Alternative: privater Transfer mit Auto und Speedboat.'],
   ['none', '', '', ''],
