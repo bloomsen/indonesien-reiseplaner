@@ -240,7 +240,7 @@ function dayCard(d, first) {
       <div class="mo">${fmt(d.date, { month: 'short' })}</div>
     </div>
     <div>
-      <h3>${d.dayTrip ? '↪ ' : ''}${esc(d.place || 'Ohne Ort')}<small>Tag ${dayDiff(first, d.date) + 1}</small>${d.dayTrip ? '<span class="tag trip">Tagesausflug</span>' : ''}${hasCoords(d) ? '' : '<span class="tag nomap">nicht auf Karte</span>'}</h3>
+      <h3>${esc(d.place || 'Ohne Ort')}<small>Tag ${dayDiff(first, d.date) + 1}</small>${d.dayTrip ? '<span class="tag trip">Tagesausflug</span>' : ''}${hasCoords(d) ? '' : '<span class="tag nomap">nicht auf Karte</span>'}</h3>
       ${acts.length ? `<ul>${acts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       <div class="meta">
         ${d.transport !== 'none' || d.travel ? `<div><span class="ico">${t.icon || '🧭'}</span><span>${esc(d.transport !== 'none' ? t.label : '')}${d.transport !== 'none' && d.travel ? ': ' : ''}${linkify(d.travel)}${d.duration ? ` <span class="tag dur">⏱ ${esc(d.duration)}</span>` : ''}</span></div>` : ''}
@@ -442,7 +442,7 @@ function renderMap(fit) {
 function pinPopup(p, s, first) {
   const nr = dayDiff(first, p.day.date) + 1;
   return `<div class="pop">
-    <div class="pop-head"><span class="pin trip">↪</span><div><b>${esc(p.name)}</b><small>Ausflug ab ${esc(s.place)} · Tag ${nr} · ${fmt(p.day.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div>
+    <div class="pop-head"><div><b>${esc(p.name)}</b><small>Ausflug ab ${esc(s.place)} · Tag ${nr} · ${fmt(p.day.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div>
     <div class="pop-actions"><button type="button" data-pop-list="${p.day.id}">Im Plan zeigen</button></div>
   </div>`;
 }
@@ -466,7 +466,7 @@ function tripPopup(g, s, first) {
   const notes = [...new Set(days.flatMap(x => (x.notes || '').split('\n')).map(x => x.trim()).filter(Boolean))];
   return `<div class="pop">
     ${hero ? `<img class="pop-hero" src="${esc(hero.file)}" alt="${esc(hero.caption)}" data-lb="${esc(d.place)}" data-i="0">` : ''}
-    <div class="pop-head"><span class="pin trip">↪</span><div><b>${esc(d.place)}</b><small>Ausflug ab ${esc(s.place)} · ${range}</small></div></div>
+    <div class="pop-head"><div><b>${esc(d.place)}</b><small>Ausflug ab ${esc(s.place)} · ${range}</small></div></div>
     ${days.map(dayHtml).join('')}
     ${notes.length ? `<div class="pop-notes">${notes.map(linkify).join('<br>')}</div>` : ''}
     <div class="pop-actions"><button type="button" data-pop-list="${d.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${d.id}">✎ Bearbeiten</button></div>
@@ -492,7 +492,7 @@ function stopPopup(s, first) {
     ${hotels.map(d => `<div class="pop-row">🏨 <span>${esc(d.hotel)} <span class="tag ${d.hotelStatus}">${d.hotelStatus === 'booked' ? 'gebucht' : 'offen'}</span></span></div>`).join('')}
     <div class="pop-days">${s.days.map(d => {
       const acts = (d.activities || '').split('\n').map(x => x.trim()).filter(Boolean);
-      return `<div class="pop-day"><div class="pop-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · Tag ${nr(d)}${d.dayTrip ? ` · ↪ Tagesausflug: ${esc(d.place)}` : ''}</div>
+      return `<div class="pop-day"><div class="pop-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · Tag ${nr(d)}${d.dayTrip ? ` · Tagesausflug: ${esc(d.place)}` : ''}</div>
         ${acts.length ? `<ul>${acts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="pop-muted">Noch nichts geplant</div>'}
         ${(d.pins || []).length ? `<div class="pop-muted">📍 ${d.pins.map(p => esc(p.name)).join(' · ')}</div>` : ''}
         ${d.id !== a.id && d.transport !== 'none' && d.travel ? `<div class="pop-muted">${TRANSPORT[d.transport]?.icon || ''} ${esc(d.travel)}</div>` : ''}</div>`;
