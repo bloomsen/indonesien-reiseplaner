@@ -117,14 +117,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: grid; grid-template-columns: minmax(340px, 440px) 1fr;
 }
 .panel { min-height: 0; position: relative; }
-.list-panel { overflow-y: auto; overflow-x: hidden; overscroll-behavior-x: none; padding: 20px; border-right: 1px solid var(--text); }
+.list-panel { overflow-y: auto; overflow-x: hidden; overscroll-behavior-x: none; padding: 20px; }
 .map-panel #map { position: absolute; inset: 0; background: var(--surface-2); }
 
 .tabs { display: none; }
 
 /* Desktop: Titel und Buttons sitzen oben in der linken Spalte, keine eigene Kopfzeile */
 @media (min-width: 821px) {
-  .topbar { position: fixed; top: 0; left: 0; width: 440px; height: var(--top-h); padding: 0 20px; border-right: 1px solid var(--text); }
+  .topbar { position: fixed; top: 0; left: 0; width: 440px; height: var(--top-h); padding: 0 20px; }
   .layout { height: 100dvh; grid-template-columns: 440px 1fr; }
   .list-panel { padding-top: calc(var(--top-h) + 20px); }
   .view-toggle { display: flex; }
@@ -208,7 +208,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Karte */
 .legend {
   position: absolute; right: 10px; bottom: 22px; z-index: 500;
-  background: var(--surface); border: 1px solid var(--text); border-radius: 10px;
+  background: var(--surface); border: 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.18);
   padding: 6px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 12px; max-width: calc(100% - 20px);
 }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -408,7 +408,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 
 /* Zoom-Buttons im selben Stil wie die Legende (gleiche Außenkante) */
 .leaflet-bar, .leaflet-touch .leaflet-bar {
-  border: 1px solid var(--text); border-radius: 10px; overflow: hidden; box-shadow: none;
+  border: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.18);
 }
 .leaflet-bar a, .leaflet-bar a:hover { border-bottom-color: color-mix(in srgb, var(--text) 25%, transparent); }
 .leaflet-bar a:last-child { border-bottom: 0; }
