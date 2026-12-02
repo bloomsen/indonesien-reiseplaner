@@ -163,14 +163,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Tagesliste */
 .day-list { list-style: none; margin: 0; padding: 0 0 24px; display: flex; flex-direction: column; gap: 10px; }
 .stop-head {
-  display: flex; align-items: center; gap: 12px; margin: 26px 2px 4px;
+  display: flex; align-items: flex-start; gap: 12px; margin: 26px 2px 4px;
   font-family: var(--display); font-weight: 400; color: var(--text);
   text-transform: uppercase; letter-spacing: .01em;
 }
 .stop-head .pin {
   flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
   display: inline-grid; place-items: center; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: 0;
-  padding-top: 3px;
+  padding-top: 3px; position: relative; top: -6px;
 }
 .stop-text { display: flex; flex-direction: column; min-width: 0; }
 .stop-name { font-size: 44px; line-height: 44px; display: block; }
