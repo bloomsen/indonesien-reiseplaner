@@ -405,5 +405,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .open-link[hidden] { display: none; }
 .open-link .i { width: 16px; height: 16px; }
 .data-table tfoot td { position: sticky; bottom: 0; z-index: 3; background: var(--bg); border-top: 1px solid var(--text); border-bottom: 0; font-weight: 700; padding: 11px 12px; }
-.data-table .sum-label { text-align: right; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; color: var(--muted); }
+.data-table .sum-label { text-align: left; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; color: var(--muted); }
+.data-table tfoot td.sum-label { left: 0; z-index: 4; }
 .data-table .sum { text-align: right; white-space: nowrap; }
