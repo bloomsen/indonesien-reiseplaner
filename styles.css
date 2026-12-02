@@ -367,11 +367,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   padding: 10px 12px; border-bottom: 1px solid var(--text); white-space: nowrap;
 }
 .data-table td { padding: 9px 12px; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
-.data-table tbody tr:hover td { background: var(--card); }
-.data-table .c-nr, .data-table .c-date { position: sticky; z-index: 2; background: var(--bg); white-space: nowrap; }
-.data-table th.c-nr, .data-table th.c-date { z-index: 4; }
-.data-table .c-nr { left: 0; width: 52px; min-width: 52px; font-family: var(--display); font-size: 20px; line-height: 1.1; }
-.data-table .c-date { left: 52px; border-right: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.data-table tbody tr.zebra td { background: var(--card); }
+.data-table .c-nr, .data-table .c-date { white-space: nowrap; }
+.data-table .c-nr { width: 52px; min-width: 52px; }
 .data-table .c-type, .data-table .c-island { white-space: nowrap; }
 .data-table .c-place { min-width: 150px; font-weight: 600; }
 .data-table .c-hotel { min-width: 160px; }
@@ -406,5 +404,4 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .open-link .i { width: 16px; height: 16px; }
 .data-table tfoot td { position: sticky; bottom: 0; z-index: 3; background: var(--bg); border-top: 1px solid var(--text); border-bottom: 0; font-weight: 700; padding: 11px 12px; }
 .data-table .sum-label { text-align: left; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; color: var(--muted); }
-.data-table tfoot td.sum-label { left: 0; z-index: 4; }
 .data-table .sum { text-align: right; white-space: nowrap; }

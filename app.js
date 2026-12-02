@@ -634,6 +634,8 @@ function renderTable() {
   const wrap = $('#tableWrap');
   if (!days.length) { wrap.innerHTML = '<p class="empty">Noch keine Tage geplant.</p>'; return; }
   const first = days[0].date;
+  const stopOf = {};
+  buildStops(days).forEach((st, i) => st.days.forEach(x => { stopOf[x.id] = i; }));
   const rows = days.map(d => {
     const nr = dayDiff(first, d.date) + 1;
     const t = TRANSPORT[d.transport] || TRANSPORT.other;
@@ -642,7 +644,7 @@ function renderTable() {
       ? '<span class="type stay">Bleiben</span>'
       : `<span class="type" title="${esc(d.travel || '')}">${t.icon}${esc(TYPE_LABEL[d.transport] || t.label)}</span>`;
     const st = d.hotelStatus || 'none';
-    return `<tr data-id="${d.id}">
+    return `<tr data-id="${d.id}"${stopOf[d.id] % 2 ? ' class="zebra"' : ''}>
       <td class="c-nr">${nr}</td>
       <td class="c-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}</td>
       <td class="c-type">${type}</td>
