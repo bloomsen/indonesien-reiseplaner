@@ -127,7 +127,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .topbar { position: fixed; top: 0; left: 0; width: 440px; height: var(--top-h); padding: 0 20px; }
   .layout { height: 100dvh; grid-template-columns: 440px 1fr; }
   .list-panel { padding-top: calc(var(--top-h) + 20px); }
-  .view-toggle { display: flex; }
+  .topbar .view-toggle { display: flex; }
   body[data-view="table"] .topbar { position: sticky; width: auto; border-right: 0; }
   body[data-view="table"] .layout { height: calc(100dvh - var(--top-h)); }
 }
