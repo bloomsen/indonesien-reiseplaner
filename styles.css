@@ -419,4 +419,4 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .leaflet-bar a:last-child { border-bottom: 0; }
 
 /* Flugzeug-Icon hinter Ortsnamen: höchstens Schrifthöhe */
-.stop-name .i, .day h3 .i, .pop-head b .i, .c-place .i { width: .75em; height: .75em; vertical-align: -0.04em; margin-left: .15em; }
+.stop-name .i, .day h3 .i, .pop-head b .i, .c-place .i { width: .6em; height: .6em; vertical-align: 0.02em; margin-left: .15em; }
