@@ -4,11 +4,11 @@ const STORE_KEY = 'indonesien-reiseplan-v1';
 
 const TRANSPORT = {
   none:    { label: '— keine Reise —', icon: '',   color: '#94a3b8' },
-  flight:  { label: 'Flug',            icon: '✈️', color: '#ea580c', dash: '8 8' },
+  flight:  { label: 'Flug',            icon: '✈️', color: '#e8372b', dash: '8 8' },
   train:   { label: 'Zug',             icon: '🚆', color: '#2563eb' },
   bus:     { label: 'Bus / Shuttle',   icon: '🚌', color: '#7c3aed' },
-  car:     { label: 'Auto / Fahrer',   icon: '🚗', color: '#0d9488' },
-  boat:    { label: 'Boot / Fähre',    icon: '⛴️', color: '#0891b2', dash: '2 7' },
+  car:     { label: 'Auto / Fahrer',   icon: '🚗', color: '#1630f4' },
+  boat:    { label: 'Boot / Fähre',    icon: '⛴️', color: '#3d8bff', dash: '2 7' },
   scooter: { label: 'Roller',          icon: '🛵', color: '#65a30d' },
   other:   { label: 'Sonstiges',       icon: '🧭', color: '#64748b' }
 };
@@ -394,7 +394,7 @@ function renderMap(fit) {
 
     // Ausflugsziele ohne eigenen Tag: unnummerierte Pins, gestrichelt mit dem Stopp verbunden
     for (const p of s.pins) {
-      L.polyline([[s.lat, s.lng], [p.lat, p.lng]], { color: '#64748b', weight: 2, opacity: .8, dashArray: '3 6', interactive: false }).addTo(tripLayer);
+      L.polyline([[s.lat, s.lng], [p.lat, p.lng]], { color: '#000000', weight: 2, opacity: .7, dashArray: '3 6', interactive: false }).addTo(tripLayer);
       const on = p.day.id === selectedId;
       const pi = L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 24], popupAnchor: [0, -22],
         html: `<div class="marker trip${on ? ' active' : ''}"><span></span></div>` });
@@ -408,7 +408,7 @@ function renderMap(fit) {
     // Tagesausflüge: kleine unnummerierte Punkte, gestrichelt mit dem Stopp verbunden
     for (const d of s.trips || []) {
       if (!hasCoords(d)) continue;
-      L.polyline([[s.lat, s.lng], [d.lat, d.lng]], { color: '#64748b', weight: 2, opacity: .8, dashArray: '3 6', interactive: false }).addTo(tripLayer);
+      L.polyline([[s.lat, s.lng], [d.lat, d.lng]], { color: '#000000', weight: 2, opacity: .7, dashArray: '3 6', interactive: false }).addTo(tripLayer);
       const on = d.id === selectedId;
       const ti = L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 24], popupAnchor: [0, -22],
         html: `<div class="marker trip${on ? ' active' : ''}"><span></span></div>` });
