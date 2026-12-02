@@ -17,9 +17,13 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-view="list">
   <header class="topbar">
     <button id="tripTitle" class="trip-title" title="Reisetitel ändern">Indonesien</button>
+    <div class="view-toggle" role="group" aria-label="Ansicht">
+      <button type="button" data-view="list" class="active" title="Plan und Karte" aria-label="Plan und Karte"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+      <button type="button" data-view="table" title="Tabelle" aria-label="Tabelle"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg></button>
+    </div>
     <div class="top-actions">
       <button id="addDay" class="btn primary">+ Tag</button>
       <button id="menuBtn" class="btn icon" aria-label="Menü">⋯</button>
@@ -40,6 +44,9 @@
       <ol id="dayList" class="day-list"></ol>
       <p id="empty" class="empty" hidden>Noch keine Tage geplant. Tippe auf <b>+ Tag</b>, um loszulegen.</p>
     </section>
+    <section class="panel table-panel" aria-label="Tabelle">
+      <div id="tableWrap" class="table-wrap"></div>
+    </section>
     <section class="panel map-panel" aria-label="Karte">
       <div id="map"></div>
       <div class="legend" id="legend"></div>
@@ -49,6 +56,7 @@
   <nav class="tabs">
     <button data-view="list" class="active"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg> Plan</button>
     <button data-view="map"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.6a2 2 0 0 0 1.8 0l3.7-1.8A1 1 0 0 1 21 4.6v12.8a1 1 0 0 1-.6.9l-4.5 2.3a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.7 1.8A1 1 0 0 1 3 19.4V6.6a1 1 0 0 1 .6-.9l4.5-2.3a2 2 0 0 1 1.8 0z"/><path d="M15 5.8v15"/><path d="M9 3.2v15"/></svg> Karte</button>
+    <button data-view="table"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg> Tabelle</button>
   </nav>
 
   <dialog id="dayDialog">

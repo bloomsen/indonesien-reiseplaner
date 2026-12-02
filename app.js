@@ -14,6 +14,7 @@ const ICONS = {
   bed: '<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
   pin: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   pencil: '<path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/><path d="m15 5 4 4"/>'
 };
 function ic(name) {
@@ -604,12 +605,100 @@ function selectDay(id, { fromMap = false } = {}) {
   }
 }
 
+// ---------- Tabellenansicht ----------
+
+const ISLAND_RULES = [
+  [/gili/i, 'Gili Air'],
+  [/komodo|rinca|padar/i, 'Komodo'],
+  [/labuan bajo|flores/i, 'Flores'],
+  [/lombok/i, 'Lombok'],
+  [/pangkalan|tanjung puting|kumai/i, 'Borneo'],
+  [/jakarta|yogya|borobudur|prambanan|bromo|ijen/i, 'Java'],
+  [/ubud|sidemen|bali|denpasar|dps/i, 'Bali']
+];
+const islandOf = d => { const hit = ISLAND_RULES.find(([re]) => re.test(d.place || '')); return hit ? hit[1] : ''; };
+const TYPE_LABEL = { none: 'Bleiben', flight: 'Flug', boat: 'Boot', car: 'Auto', train: 'Zug', bus: 'Bus', scooter: 'Roller', other: 'Sonstiges' };
+const eur = n => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const STATUS_LABEL = { none: '–', open: 'offen', booked: 'gebucht' };
+
+function tableTotal() {
+  return state.days.reduce((sum, d) => sum + (Number.isFinite(d.cost) ? d.cost : 0), 0);
+}
+function updateTableTotal() {
+  const el = $('#tableTotal');
+  if (el) el.textContent = eur(tableTotal());
+}
+
+function renderTable() {
+  const days = sortedDays();
+  const wrap = $('#tableWrap');
+  if (!days.length) { wrap.innerHTML = '<p class="empty">Noch keine Tage geplant.</p>'; return; }
+  const first = days[0].date;
+  const rows = days.map(d => {
+    const nr = dayDiff(first, d.date) + 1;
+    const t = TRANSPORT[d.transport] || TRANSPORT.other;
+    const acts = String(d.activities || '').split('\n').map(a => stripEmoji(a).trim()).filter(Boolean);
+    const type = d.transport === 'none' || !d.transport
+      ? '<span class="type stay">Bleiben</span>'
+      : `<span class="type" title="${esc(d.travel || '')}">${t.icon}${esc(TYPE_LABEL[d.transport] || t.label)}</span>`;
+    const st = d.hotelStatus || 'none';
+    return `<tr data-id="${d.id}">
+      <td class="c-nr">${nr}</td>
+      <td class="c-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}</td>
+      <td class="c-type">${type}</td>
+      <td class="c-island">${esc(islandOf(d))}</td>
+      <td class="c-place">${esc(d.place || '')}${d.dayTrip ? '<span class="tag trip">Ausflug</span>' : ''}</td>
+      <td class="c-hotel">${esc(d.hotel || '')}</td>
+      <td class="c-acts">${acts.length ? `<ul>${acts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</td>
+      <td class="c-status"><select class="st st-${st}" data-f="hotelStatus" aria-label="Status">${['none', 'open', 'booked'].map(k => `<option value="${k}"${k === st ? ' selected' : ''}>${STATUS_LABEL[k]}</option>`).join('')}</select></td>
+      <td class="c-link"><div class="link-cell"><input type="url" class="cell-in" data-f="link" placeholder="https://…" value="${esc(d.link || '')}" aria-label="Link"><a class="open-link" href="${esc(d.link || '#')}" target="_blank" rel="noopener" aria-label="Link öffnen"${d.link ? '' : ' hidden'}>${ic('external')}</a></div></td>
+      <td class="c-cost"><div class="cost-cell"><input type="number" class="cell-in" data-f="cost" inputmode="decimal" min="0" step="any" placeholder="0" value="${Number.isFinite(d.cost) ? d.cost : ''}" aria-label="Kosten in Euro"><span>€</span></div></td>
+      <td class="c-edit"><button type="button" class="edit-btn" aria-label="Bearbeiten" data-edit="${d.id}">${ic('pencil')}</button></td>
+    </tr>`;
+  }).join('');
+  wrap.innerHTML = `<table class="data-table">
+    <thead><tr><th class="c-nr">Nr.</th><th class="c-date">Datum</th><th>Reise</th><th>Insel</th><th>Ort</th><th>Hotel</th><th>Aktivitäten</th><th>Status</th><th>Link</th><th>Kosten</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="9" class="sum-label">Gesamt</td><td class="sum" id="tableTotal">${eur(tableTotal())}</td><td></td></tr></tfoot>
+  </table>`;
+}
+
+$('#tableWrap').addEventListener('change', e => {
+  const f = e.target.dataset.f;
+  const tr = e.target.closest('tr[data-id]');
+  if (!f || !tr) return;
+  const d = state.days.find(x => x.id === tr.dataset.id);
+  if (!d) return;
+  if (f === 'cost') {
+    const n = num(e.target.value);
+    if (n === null) delete d.cost; else d.cost = n;
+    updateTableTotal();
+  } else if (f === 'link') {
+    const v = e.target.value.trim();
+    if (v) d.link = v; else delete d.link;
+    const a = tr.querySelector('.open-link');
+    a.hidden = !v; a.href = v || '#';
+  } else if (f === 'hotelStatus') {
+    d.hotelStatus = e.target.value;
+    e.target.className = 'st st-' + d.hotelStatus;
+    renderList(); renderMap(false);
+  }
+  save();
+});
+$('#tableWrap').addEventListener('click', e => {
+  const edit = e.target.closest('[data-edit]');
+  if (edit) openForm(edit.dataset.edit);
+});
+
 // ---------- Ansicht (mobil) ----------
 
 const isMobile = () => matchMedia('(max-width: 820px)').matches;
 function setView(v) {
   $('.layout').dataset.view = v;
+  document.body.dataset.view = v;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view-toggle button').forEach(b => b.classList.toggle('active', (b.dataset.view === 'table') === (v === 'table')));
+  if (v !== 'table') setTimeout(() => map.invalidateSize(), 50);
   if (v === 'map') setTimeout(() => { map.invalidateSize(); if (!selectedId) renderMap(true); }, 50);
 }
 
@@ -676,6 +765,8 @@ form.addEventListener('submit', e => {
   if (form.dayTrip.checked) data.dayTrip = true;
   const prev = editingId && state.days.find(x => x.id === editingId);
   if (prev && prev.pins) data.pins = prev.pins;
+  if (prev && prev.link) data.link = prev.link;
+  if (prev && Number.isFinite(prev.cost)) data.cost = prev.cost;
   if (data.lat === null || data.lng === null) { delete data.lat; delete data.lng; }
   if (editingId) {
     const i = state.days.findIndex(x => x.id === editingId);
@@ -800,9 +891,9 @@ $('#dayList').addEventListener('click', e => {
   if (card) selectDay(card.dataset.id);
 });
 $('#addDay').onclick = () => openForm(null);
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setView(b.dataset.view));
+document.querySelectorAll('.tabs button, .view-toggle button').forEach(b => b.onclick = () => setView(b.dataset.view));
 
-function renderAll(fit) { renderTitle(); renderList(); renderMap(fit); }
+function renderAll(fit) { renderTitle(); renderList(); renderTable(); renderMap(fit); }
 
 // ---------- Start ----------
 
