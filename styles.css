@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "TT Trailers";
+  src: url("fonts/main_font.woff") format("woff");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
 :root {
   --bg: #ffffff;
   --surface: #ffffff;
@@ -18,7 +24,7 @@
   --shadow: none;
   --top-h: 64px;
   --tabs-h: 0px;
-  --display: "Anton", "TT Trailers", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  --display: "TT Trailers", "Anton", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
   --sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --tile-filter: grayscale(1) contrast(1.04) brightness(1.03);
   color-scheme: light;
