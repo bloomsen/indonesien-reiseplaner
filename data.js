@@ -198,14 +198,6 @@ const PLACE_INFO = {
   ],
   "images": []
  },
- "Flores: Insel vor Labuan Bajo": {
-  "summary": "Strandtag auf einer kleinen Insel vor Labuan Bajo – Insel und Unterkunft noch offen.",
-  "highlights": [
-   "Strand und Schnorcheln",
-   "Puffer, falls sich die Komodo-Tour verschiebt"
-  ],
-  "images": []
- },
  "Gili Air": {
   "summary": "Autofreie Insel – ruhiger als Gili Trawangan, mit Strand rundherum.",
   "highlights": [
