@@ -136,7 +136,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   :root { --tabs-h: calc(58px + env(safe-area-inset-bottom)); }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .leaflet-right .leaflet-control { margin-right: 20px; }
-  .legend { right: 20px; }
+  .map-panel .legend { right: 20px; }
   .list-panel { border-right: 0; }
   .layout[data-view="list"] .map-panel { display: none; }
   .layout[data-view="map"] .list-panel { display: none; }
