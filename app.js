@@ -426,9 +426,10 @@ function renderMap(fit) {
     }
   }
 
-  $('#legend').innerHTML = [...used].filter(k => k !== 'none').map(k => {
+  const LEGEND_LABEL = { flight: 'Flug', boat: 'Boot', car: 'Auto' };
+  $('#legend').innerHTML = Object.keys(LEGEND_LABEL).filter(k => used.has(k)).map(k => {
     const t = TRANSPORT[k];
-    return `<span><i style="border-color:${t.color};border-top-style:${t.dots ? 'dotted' : t.dash ? 'dashed' : 'solid'}"></i>${t.label}</span>`;
+    return `<span><i style="border-color:${t.color};border-top-style:${t.dots ? 'dotted' : t.dash ? 'dashed' : 'solid'}"></i>${LEGEND_LABEL[k]}</span>`;
   }).join('');
   $('#legend').hidden = !used.size || [...used].every(k => k === 'none');
 
