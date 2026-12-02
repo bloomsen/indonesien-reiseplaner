@@ -370,6 +370,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .data-table tbody tr.zebra td { background: var(--card); }
 .data-table .c-nr, .data-table .c-date { white-space: nowrap; }
 .data-table .c-nr { width: 52px; min-width: 52px; }
+.data-table .pin {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  display: inline-grid; place-items: center; margin-top: -4px;
+  font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1; padding-top: 2px;
+}
 .data-table .c-type, .data-table .c-island { white-space: nowrap; }
 .data-table .c-place { min-width: 150px; font-weight: 600; }
 .data-table .c-hotel { min-width: 160px; }
