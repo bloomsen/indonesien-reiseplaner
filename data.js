@@ -295,45 +295,5 @@ const PLACE_INFO = {
     "page": "https://commons.wikimedia.org/wiki/File:Manta_ray.jpg"
    }
   ]
- },
- "Bingin / Uluwatu, Bali": {
-  "summary": "Klippen und Strände an der Südspitze Balis.",
-  "highlights": [
-   "Bingin: kleiner Strand unter Klippen, Treffpunkt der Surfer",
-   "Padang Padang: Strand zwischen Felsen",
-   "Uluwatu-Tempel hoch über dem Meer",
-   "Kecak-Tanz bei Sonnenuntergang",
-   "Melasti: heller Sand und Kalkfelsen"
-  ],
-  "images": [
-   {
-    "file": "img/bingin-1.jpg",
-    "caption": "Uluwatu-Tempel auf den Klippen",
-    "artist": "Ken Eckert",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Uluwatu_Temple_Cliff,_Bali.jpg"
-   },
-   {
-    "file": "img/bingin-2.jpg",
-    "caption": "Padang Padang Beach",
-    "artist": "Christine Anggeline",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Quiet_Water_of_Padang_Beach,_Bali.jpg"
-   },
-   {
-    "file": "img/bingin-3.jpg",
-    "caption": "Melasti-Strand",
-    "artist": "Dare2Leap",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Melasti_Beach_coast.jpg"
-   },
-   {
-    "file": "img/bingin-4.jpg",
-    "caption": "Kecak-Tanz bei Sonnenuntergang",
-    "artist": "Rollan Budi from Kuta, Bali,, Indonesia",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kecak_dancers_cliffside_Uluwatu.jpg"
-   }
-  ]
  }
 };

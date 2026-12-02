@@ -19,19 +19,18 @@ function uid() { return Math.random().toString(36).slice(2, 10); }
 
 const DEFAULT_START = '2027-07-01';
 
-// Route (27 Tage): Jakarta → Orang-Utans (Borneo) → Yogyakarta (Borobudur, Prambanan) → Lombok (Süd) → Gili Air → Flores (Komodo, Insel) → Bali (Ubud mit Sidemen als Ausflug, Strand im Süden) → Rückflug
+// Route (27 Tage): Jakarta → Orang-Utans (Borneo) → Yogyakarta (Borobudur, Prambanan) → Lombok (Süd) → Gili Air → Flores (Komodo, Insel) → Bali (Ubud mit Sidemen als Ausflug) → Rückflug
 // Ausflugsziele ohne eigenen Tag: erscheinen als unnummerierte Pins beim Spot (Lagen ungefähr)
 // Index = Tag - 1; [Name, Breite, Länge]
 const PINS = {
   5:  [['Jomblang-Höhle', -8.0256, 110.6489]],
-  10: [['Tanjung Aan', -8.9026, 116.3345], ['Selong Belanak', -8.8667, 116.1667]],
-  13: [['Gili Meno', -8.3517, 116.0575]],
-  15: [['Rinca (Komodowarane)', -8.6417, 119.7083]],
-  16: [['Padar', -8.6528, 119.5819], ['Pink Beach', -8.5990, 119.4967]],
-  19: [['Muttertempel Besakih', -8.3741, 115.4513]],
-  20: [['Tegallalang Reisterrassen', -8.4312, 115.2793], ['Tirta Empul', -8.4153, 115.3153], ['Gunung Kawi', -8.4366, 115.3211]],
-  23: [['Padang Padang Beach', -8.8129, 115.1006], ['Uluwatu-Tempel', -8.8291, 115.0850]],
-  24: [['Melasti-Strand', -8.8467, 115.1633]]
+  10: [['Tanjung Aan', -8.9026, 116.3345]],
+  11: [['Selong Belanak', -8.8667, 116.1667]],
+  14: [['Gili Meno', -8.3517, 116.0575]],
+  18: [['Rinca (Komodowarane)', -8.6417, 119.7083]],
+  19: [['Padar', -8.6528, 119.5819], ['Pink Beach', -8.5990, 119.4967]],
+  23: [['Muttertempel Besakih', -8.3741, 115.4513]],
+  24: [['Tegallalang Reisterrassen', -8.4312, 115.2793], ['Tirta Empul', -8.4153, 115.3153], ['Gunung Kawi', -8.4366, 115.3211]]
 };
 
 function sampleTrip(start = DEFAULT_START) {
@@ -50,7 +49,6 @@ function sampleTrip(start = DEFAULT_START) {
     lbj:       ['Labuan Bajo', -8.4964, 119.8877],
     komodo:    ['Komodo-Nationalpark', -8.6000, 119.5200],
     floresInsel:['Flores: Insel vor Labuan Bajo', -8.4500, 119.8000],
-    bingin:    ['Bingin / Uluwatu, Bali', -8.8060, 115.1150],
     dps:       ['Bali Flughafen (DPS)', -8.7482, 115.1675]
   };
   // [Ort, Aktivitäten, Unterkunft, Status, Notizen, Tagesausflug?] – Anreise (Verkehrsmittel, Dauer) steht in TRAVEL_TIMES
@@ -65,22 +63,22 @@ function sampleTrip(start = DEFAULT_START) {
     ['borobudur', 'Sonnenaufgang vom Setumbu-Hügel mit Blick auf Borobudur\nBorobudur-Tempel mit Guide\nFahrradtour durch die Dörfer', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Tickets für den Aufstieg auf den Tempel vorab online buchen – begrenztes Tageskontingent, feste Zeitfenster. Für den Sonnenaufgang früh los (ca. 1 h Fahrt) – alternativ eine Nacht nahe Borobudur.', true],
     ['prambanan', 'Prambanan-Tempelanlage\nPlaosan- und Sewu-Tempel\nSonnenuntergang am Ratu Boko\nRamayana-Ballett vor Prambanan', 'Hotel in Prawirotaman, Yogyakarta', 'open', 'Ramayana-Ballett läuft in der Trockenzeit auf der Freilichtbühne – Spieltage vorher prüfen und Tickets reservieren.', true],
     ['lombok', 'Vormittags: Merapi-Jeeptour am Vulkan (früh starten)\nNachmittags Flug nach Lombok, Abendessen', 'Hotel in Lombok nahe Flughafen', 'open', 'Alternative, falls die Jeeptour zeitlich zu knapp wird: ausschlafen und Massage.'],
-    ['lombokSued', '🏖️ Strandtag: Tanjung Aan und Selong Belanak\nSonnenuntergang am Strand', 'Unterkunft in Kuta Lombok', 'open', 'Strände und Unterkunft noch auswählen.'],
+    ['lombokSued', '🏖️ Strandtag 1: Tanjung Aan\nSonnenuntergang am Strand', 'Unterkunft in Kuta Lombok', 'open', 'Strände und Unterkunft noch auswählen.'],
+    ['lombokSued', '🏖️ Strandtag 2: Selong Belanak, Surfkurs für Anfänger möglich', 'Unterkunft in Kuta Lombok', 'open', ''],
     ['giliair', '🏖️ Strandtag 1: ankommen, Strand, Sonnenuntergang', 'Bungalow am Strand, Gili Air', 'open', 'Keine Autos auf den Gilis – Fahrrad oder zu Fuß.'],
     ['giliair', '🏖️ Strandtag 2: Schnorcheln mit Meeresschildkröten', 'Bungalow am Strand, Gili Air', 'open', ''],
     ['giliair', '🏖️ Strandtag 3: Rad- oder Schnorchelausflug nach Gili Meno', 'Bungalow am Strand, Gili Air', 'open', ''],
+    ['giliair', '🏖️ Strandtag 4: Strand, Yoga oder Massage, Sonnenuntergang', 'Bungalow am Strand, Gili Air', 'open', ''],
     ['lbj', 'Ankommen, Sonnenuntergang vom Hügel über dem Hafen', 'Hotel in Labuan Bajo', 'open', ''],
+    ['lbj', 'Tauchen oder Schnorcheln, Rangko-Höhle oder ruhiger Tag\nPuffer vor der Bootstour', 'Hotel in Labuan Bajo', 'open', 'Optional: Tagesausflug zur Rangko-Höhle.'],
     ['komodo', 'Bootstour Tag 1: Kelor-Insel\nRinca: Komodowarane mit Ranger\nFlughunde bei Sonnenuntergang an der Kalong-Insel', 'An Bord (Kabine auf dem Phinisi)', 'open', 'Nationalpark-Gebühren vorab klären (oft nicht im Tourpreis). Juli/August: früh buchen.'],
     ['komodo', 'Sonnenaufgang auf Padar\nPink Beach\nKomodo-Insel: Warane\nManta Point & Taka Makassar\nAbends zurück nach Labuan Bajo', 'Hotel in Labuan Bajo', 'open', ''],
-    ['floresInsel', '🏖️ Strandtag auf einer Insel vor Labuan Bajo (z. B. Kanawa oder Seraya)\nPuffer, falls sich die Bootstour verschiebt', 'Inselresort vor Labuan Bajo', 'open', 'Insel und Unterkunft noch auswählen.'],
+    ['floresInsel', '🏖️ Strandtag 1 auf einer Insel vor Labuan Bajo (z. B. Kanawa oder Seraya)\nPuffer, falls sich die Bootstour verschiebt', 'Inselresort vor Labuan Bajo', 'open', 'Insel und Unterkunft noch auswählen.'],
+    ['floresInsel', '🏖️ Strandtag 2: Schnorcheln, Hängematte, Sonnenuntergang', 'Inselresort vor Labuan Bajo', 'open', ''],
     ['ubud', 'Ankommen, Spaziergang durch Ubud\nAbendessen mit Blick auf die Reisfelder', 'Unterkunft in Ubud (gern mit Pool)', 'open', ''],
     ['sidemen', 'Reisfelder-Wanderung im Sidemen-Tal\nMuttertempel Besakih (optional)', 'Unterkunft in Ubud', 'open', 'Ruhiges Tal im Osten Balis, Tagesausflug ab Ubud.', true],
     ['ubud', 'Reisterrassen Tegallalang\nWassertempel Tirta Empul\nGunung Kawi', 'Unterkunft in Ubud', 'open', ''],
-    ['ubud', 'Affenwald, Ubud-Palast\nBalinesischer Kochkurs\nCampuhan Ridge Walk zum Sonnenuntergang\nAbends Legong-Tanz', 'Unterkunft in Ubud', 'open', ''],
-    ['bingin', '🏖️ Strandtag 4: ankommen, Klippenstrand Bingin', 'Unterkunft an der Klippe in Bingin', 'open', ''],
-    ['bingin', '🏖️ Strandtag 5: Padang Padang, Surfkurs\nAbends Kecak-Tanz am Uluwatu-Tempel', 'Unterkunft an der Klippe in Bingin', 'open', ''],
-    ['bingin', '🏖️ Strandtag 6: Melasti- oder Nyang-Nyang-Strand', 'Unterkunft an der Klippe in Bingin', 'open', ''],
-    ['bingin', 'Letzter ganzer Tag: Strand, Massage, Abschiedsessen\nSachen packen', 'Unterkunft an der Klippe in Bingin', 'open', ''],
+    ['ubud', 'Affenwald, Ubud-Palast\nBalinesischer Kochkurs\nCampuhan Ridge Walk zum Sonnenuntergang\nAbends Legong- oder Kecak-Tanz\nLetzter Abend: Abschiedsessen, Sachen packen', 'Unterkunft in Ubud', 'open', ''],
     ['dps', 'Rückflug', '', 'none', '']
   ];
   const base = parseDate(start);
@@ -100,7 +98,7 @@ function sampleTrip(start = DEFAULT_START) {
 
 // Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
 // [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
-const PLAN_VERSION = 10;
+const PLAN_VERSION = 11;
 const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
 const TRAVEL_TIMES = [
   ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',
@@ -117,26 +115,26 @@ const TRAVEL_TIMES = [
   ['flight', 'Yogyakarta (YIA) → Lombok (LOP) mit Super Air Jet, dann Fahrer zum Hotel', 'ca. 1½ h Flug + kurze Fahrt',
    'Super Air Jet fliegt YIA–LOP nonstop, laut Fahrplänen nur etwa 1× täglich am späten Nachmittag/Abend (Ankunft ca. 20 Uhr) – Zeiten für Juli prüfen und früh buchen.'],
   ['car', 'Fahrer Lombok-Flughafen → Kuta Lombok', 'ca. 30–45 min (Richtwert)', ''],
+  ['none', '', '', ''],
   ['boat', 'Fahrer Kuta Lombok → Bangsal, Boot → Gili Air', 'ca. 3 h Auto + ca. 20 min Boot (Richtwert)',
    'Öffentliche Boote ab Bangsal fahren meist nur bis ca. 16 Uhr – früh los. Alternative: privater Transfer mit Auto und Speedboat.'],
   ['none', '', '', ''],
   ['none', '', '', ''],
+  ['none', '', '', ''],
   ['flight', 'Öffentliches Boot nach Bangsal, Auto zum Flughafen Lombok (LOP), Wings Air direkt nach Labuan Bajo (Abflug ca. 11 Uhr)', 'ca. 20 min Boot + 2 h Auto + 1¼ h Flug',
    'Nur Wings Air fliegt direkt (etwa 2× täglich) – früh von Gili Air los. Alternative: über Bali (DPS).'],
+  ['none', '', '', ''],
   ['boat', 'Phinisi-Boot ab Hafen Labuan Bajo (2 Tage / 1 Nacht)', '', ''],
   ['none', '', '', ''],
   ['boat', 'Boot ab Labuan Bajo zur Insel', 'ca. 30–60 min (Richtwert)', ''],
+  ['none', '', '', ''],
   ['flight', 'Boot zurück nach Labuan Bajo, LBJ → Denpasar (DPS) mit Batik Air, AirAsia oder Garuda, dann Fahrer nach Ubud', 'ca. 1 h 10 min Flug + 1½–2 h Auto',
    'Früh am Tag fliegen, um den Nachmittagsstau Richtung Ubud zu umgehen.'],
   ['car', 'Tagesausflug: Fahrer Ubud → Sidemen und zurück', 'ca. 1 h je Strecke', ''],
   ['car', 'Fahrer für den Tag', '', ''],
   ['none', '', '', ''],
-  ['car', 'Fahrer Ubud → Bingin', 'ca. 1½–2 h (Richtwert)', ''],
-  ['scooter', '', '', ''],
-  ['none', '', '', ''],
-  ['none', '', '', ''],
-  ['flight', 'Fahrer zum Flughafen DPS, dann DPS → Dubai → Hamburg mit Emirates', 'ca. 1 h Auto + ca. 19 h Flug inkl. Umstieg',
-   'Ankunft in Hamburg meist am Folgetag.']
+  ['flight', 'Fahrer zum Flughafen DPS, dann DPS → Dubai → Hamburg mit Emirates', 'ca. 1½–2 h Auto + ca. 19 h Flug inkl. Umstieg',
+   'Ankunft in Hamburg meist am Folgetag. Abflugzeit prüfen und Abfahrt in Ubud entsprechend früh planen.']
 ];
 
 function applyTravelTimes(trip) {
