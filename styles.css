@@ -132,7 +132,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Übersicht */
 .summary {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;
 }
 .stat { background: var(--surface); border: 1px solid var(--text); border-radius: var(--radius); padding: 10px 14px 8px; }
 .stat b { display: block; font-family: var(--display); font-weight: 400; font-size: 46px; line-height: 1.05; letter-spacing: .01em; font-variant-numeric: tabular-nums; }

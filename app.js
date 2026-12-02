@@ -217,13 +217,11 @@ function renderSummary(days, stops) {
   const el = $('#summary');
   if (!days.length) { el.innerHTML = ''; return; }
   const first = days[0].date, last = days[days.length - 1].date;
-  const open = days.filter(d => d.hotelStatus === 'open').length;
   const places = new Set(stops.map(s => s.place.trim().toLowerCase())).size;
   const until = Math.max(0, dayDiff(toIso(new Date()), first));
   el.innerHTML = `
     <div class="stat"><b>${dayDiff(first, last) + 1}</b><span>Tage</span></div>
     <div class="stat"><b>${places}</b><span>Orte</span></div>
-    <div class="stat ${open ? 'warn' : ''}"><b>${open}</b><span>Nächte ohne Hotel</span></div>
     <div class="range">${fmt(first, { day: 'numeric', month: 'long' })} – ${fmt(last, { day: 'numeric', month: 'long', year: 'numeric' })}${until ? ` · noch ${until} Tage bis zur Abreise` : ''}</div>`;
 }
 
