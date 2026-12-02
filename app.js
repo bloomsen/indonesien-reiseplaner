@@ -421,7 +421,7 @@ function renderMap(fit) {
         .bindPopup(() => tripPopup(g, s, days[0].date), { maxWidth: 300, minWidth: 220, autoPanPadding: [20, 20] })
         .on('click', () => selectDay(d.id, { fromMap: true }))
         .addTo(tripLayer);
-      tm.tripDay = d;
+      tm.tripDay = d; tm.tripDays = g;
       for (const x of g) markers[x.id] = tm;
     }
   }
@@ -512,7 +512,7 @@ function highlightMarkers() {
   tripLayer.eachLayer(m => {
     const day = m.tripDay || m.pinDay;
     if (!day) return;
-    const on = day.id === selectedId;
+    const on = m.tripDays ? m.tripDays.some(x => x.id === selectedId) : day.id === selectedId;
     m.getElement()?.querySelector('.marker')?.classList.toggle('active', on);
     m.setZIndexOffset(on ? 900 : 0);
   });
