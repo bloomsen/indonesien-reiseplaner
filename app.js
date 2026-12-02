@@ -72,9 +72,9 @@ function sampleTrip(start = DEFAULT_START) {
     ['giliair', '🏖️ Strandtag 4: Strand, Yoga oder Massage, Sonnenuntergang', 'Bungalow am Strand, Gili Air', 'open', ''],
     ['lbj', 'Ankommen, Sonnenuntergang vom Hügel über dem Hafen', 'Hotel in Labuan Bajo', 'open', ''],
     ['lbj', 'Tauchen oder Schnorcheln, Rangko-Höhle oder ruhiger Tag\nPuffer vor der Bootstour', 'Hotel in Labuan Bajo', 'open', 'Optional: Tagesausflug zur Rangko-Höhle.'],
-    ['komodo', 'Bootstour Tag 1: Kelor-Insel\nRinca: Komodowarane mit Ranger\nFlughunde bei Sonnenuntergang an der Kalong-Insel', 'An Bord (Kabine auf dem Phinisi)', 'open', 'Nationalpark-Gebühren vorab klären (oft nicht im Tourpreis). Juli/August: früh buchen.'],
-    ['komodo', 'Sonnenaufgang auf Padar\nPink Beach\nKomodo-Insel: Warane\nManta Point & Taka Makassar', 'An Bord (Kabine auf dem Phinisi)', 'open', ''],
-    ['komodo', '🏖️ Strandtag: Schnorcheln und Baden an einer Insel (z. B. Kanawa oder Kelor)\nAbends zurück nach Labuan Bajo', 'Hotel in Labuan Bajo', 'open', 'Phinisi-Tour 3 Tage / 2 Nächte statt 2 Tage / 1 Nacht buchen.'],
+    ['komodo', 'Bootstour Tag 1: Kelor-Insel\nRinca: Komodowarane mit Ranger\nFlughunde bei Sonnenuntergang an der Kalong-Insel', 'An Bord (Kabine auf dem Phinisi)', 'open', 'Nationalpark-Gebühren vorab klären (oft nicht im Tourpreis). Juli/August: früh buchen.', true],
+    ['komodo', 'Sonnenaufgang auf Padar\nPink Beach\nKomodo-Insel: Warane\nManta Point & Taka Makassar', 'An Bord (Kabine auf dem Phinisi)', 'open', '', true],
+    ['komodo', '🏖️ Strandtag: Schnorcheln und Baden an einer Insel (z. B. Kanawa oder Kelor)\nAbends zurück nach Labuan Bajo', 'Hotel in Labuan Bajo', 'open', 'Phinisi-Tour 3 Tage / 2 Nächte statt 2 Tage / 1 Nacht buchen.', true],
     ['ubud', 'Ankommen, Spaziergang durch Ubud\nAbendessen mit Blick auf die Reisfelder', 'Unterkunft in Ubud (gern mit Pool)', 'open', ''],
     ['sidemen', 'Reisfelder-Wanderung im Sidemen-Tal\nMuttertempel Besakih (optional)', 'Unterkunft in Ubud', 'open', 'Ruhiges Tal im Osten Balis, Tagesausflug ab Ubud.', true],
     ['ubud', 'Reisterrassen Tegallalang\nWassertempel Tirta Empul\nGunung Kawi', 'Unterkunft in Ubud', 'open', ''],
@@ -98,7 +98,7 @@ function sampleTrip(start = DEFAULT_START) {
 
 // Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
 // [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
-const PLAN_VERSION = 13;
+const PLAN_VERSION = 14;
 const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
 const TRAVEL_TIMES = [
   ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',
@@ -133,7 +133,7 @@ const TRAVEL_TIMES = [
   ['car', 'Tagesausflug: Fahrer Ubud → Sidemen und zurück', 'ca. 1 h je Strecke', ''],
   ['car', 'Fahrer für den Tag', '', ''],
   ['none', '', '', ''],
-  ['flight', 'Fahrer zum Flughafen DPS, dann DPS → Dubai → Hamburg mit Emirates', 'ca. 1½–2 h Auto + ca. 19 h Flug inkl. Umstieg',
+  ['car', 'Fahrer Ubud → Flughafen DPS, dann DPS → Dubai → Hamburg mit Emirates', 'ca. 1½–2 h Auto, danach ca. 19 h Flug inkl. Umstieg',
    'Ankunft in Hamburg meist am Folgetag. Abflugzeit prüfen und Abfahrt in Ubud entsprechend früh planen.']
 ];
 
@@ -403,20 +403,26 @@ function renderMap(fit) {
       pm.pinDay = p.day;
     }
 
-    // Tagesausflüge: kleine unnummerierte Punkte, gestrichelt mit dem Stopp verbunden
+    // Tagesausflüge: unnummerierte Pins, gestrichelt mit dem Stopp verbunden (mehrtägige Ausflüge an einem Ort = ein Pin)
+    const groups = [];
     for (const d of s.trips || []) {
       if (!hasCoords(d)) continue;
+      const g = groups.find(x => x[0].place === d.place);
+      if (g) g.push(d); else groups.push([d]);
+    }
+    for (const g of groups) {
+      const d = g[0];
       L.polyline([[s.lat, s.lng], [d.lat, d.lng]], { color: '#000000', weight: 2, opacity: .7, dashArray: '3 6', interactive: false }).addTo(tripLayer);
-      const on = d.id === selectedId;
+      const on = g.some(x => x.id === selectedId);
       const ti = L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 24], popupAnchor: [0, -22],
         html: `<div class="marker trip${on ? ' active' : ''}"><span></span></div>` });
       const tm = L.marker([d.lat, d.lng], { icon: ti, zIndexOffset: on ? 900 : 0 })
-        .bindTooltip(`Tagesausflug: ${esc(d.place)}`)
-        .bindPopup(() => tripPopup(d, s, days[0].date), { maxWidth: 300, minWidth: 220, autoPanPadding: [20, 20] })
+        .bindTooltip(`Ausflug: ${esc(d.place)}${g.length > 1 ? ` (${g.length} Tage)` : ''}`)
+        .bindPopup(() => tripPopup(g, s, days[0].date), { maxWidth: 300, minWidth: 220, autoPanPadding: [20, 20] })
         .on('click', () => selectDay(d.id, { fromMap: true }))
         .addTo(tripLayer);
       tm.tripDay = d;
-      markers[d.id] = tm;
+      for (const x of g) markers[x.id] = tm;
     }
   }
 
@@ -442,17 +448,27 @@ function pinPopup(p, s, first) {
 }
 
 // Popup eines Tagesausflugs
-function tripPopup(d, s, first) {
+function tripPopup(g, s, first) {
+  const days = Array.isArray(g) ? g : [g];
+  const d = days[0];
   const info = typeof PLACE_INFO !== 'undefined' && PLACE_INFO[d.place];
   const hero = info && info.images[0];
-  const acts = (d.activities || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const nr = dayDiff(first, d.date) + 1;
+  const nr = x => dayDiff(first, x.date) + 1;
+  const z = days[days.length - 1];
+  const range = days.length === 1 ? `Tag ${nr(d)} · ${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}`
+    : `Tag ${nr(d)}–${nr(z)} · ${fmt(d.date, { day: 'numeric', month: 'short' })} – ${fmt(z.date, { day: 'numeric', month: 'short' })}`;
+  const dayHtml = x => {
+    const acts = (x.activities || '').split('\n').map(y => y.trim()).filter(Boolean);
+    return `${days.length > 1 ? `<div class="pop-date">Tag ${nr(x)} · ${fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' })}</div>` : ''}
+      ${x.travel ? `<div class="pop-row">${TRANSPORT[x.transport]?.icon || '🧭'} <span>${esc(x.travel)}${x.duration ? `<br><small>⏱ ${esc(x.duration)}</small>` : ''}</span></div>` : ''}
+      ${acts.length ? `<div class="pop-day"><ul>${acts.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>` : ''}`;
+  };
+  const notes = [...new Set(days.flatMap(x => (x.notes || '').split('\n')).map(x => x.trim()).filter(Boolean))];
   return `<div class="pop">
     ${hero ? `<img class="pop-hero" src="${esc(hero.file)}" alt="${esc(hero.caption)}" data-lb="${esc(d.place)}" data-i="0">` : ''}
-    <div class="pop-head"><span class="pin trip">↪</span><div><b>${esc(d.place)}</b><small>Tagesausflug ab ${esc(s.place)} · Tag ${nr} · ${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div>
-    ${d.travel ? `<div class="pop-row">${TRANSPORT[d.transport]?.icon || '🧭'} <span>${esc(d.travel)}${d.duration ? `<br><small>⏱ ${esc(d.duration)}</small>` : ''}</span></div>` : ''}
-    ${acts.length ? `<div class="pop-day"><ul>${acts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-    ${d.notes ? `<div class="pop-notes">${linkify(d.notes)}</div>` : ''}
+    <div class="pop-head"><span class="pin trip">↪</span><div><b>${esc(d.place)}</b><small>Ausflug ab ${esc(s.place)} · ${range}</small></div></div>
+    ${days.map(dayHtml).join('')}
+    ${notes.length ? `<div class="pop-notes">${notes.map(linkify).join('<br>')}</div>` : ''}
     <div class="pop-actions"><button type="button" data-pop-list="${d.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${d.id}">✎ Bearbeiten</button></div>
   </div>`;
 }
