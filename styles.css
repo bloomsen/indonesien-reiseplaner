@@ -405,3 +405,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .data-table tfoot td { position: sticky; bottom: 0; z-index: 3; background: var(--bg); border-top: 1px solid var(--text); border-bottom: 0; font-weight: 700; padding: 11px 12px; }
 .data-table .sum-label { text-align: left; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; color: var(--muted); }
 .data-table .sum { text-align: right; white-space: nowrap; }
+
+/* Zoom-Buttons im selben Stil wie die Legende (gleiche Außenkante) */
+.leaflet-bar, .leaflet-touch .leaflet-bar {
+  border: 1px solid var(--text); border-radius: 10px; overflow: hidden; box-shadow: none;
+}
+.leaflet-bar a, .leaflet-bar a:hover { border-bottom-color: color-mix(in srgb, var(--text) 25%, transparent); }
+.leaflet-bar a:last-child { border-bottom: 0; }
