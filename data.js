@@ -1,6 +1,6 @@
 // Orts-Infos mit Bildern (Fotos von Wikimedia Commons, Lizenzen siehe Bildnachweise)
 const PLACE_INFO = {
- "Jakarta (Flughafen)": {
+ "Jakarta ✈": {
   "summary": "Riesige Hauptstadt – für dich vor allem Ankunft und Umstieg.",
   "highlights": [
    "Altstadt Kota Tua mit Fatahillah-Platz und Museen",

@@ -20,6 +20,7 @@ const ICONS = {
 function ic(name) {
   return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 }
+const plc = p => esc(p).replace('✈', ic('plane'));
 const stripEmoji = s => String(s).replace(/\p{Extended_Pictographic}️?\s*/gu, '');
 
 const TRANSPORT = {
@@ -56,7 +57,7 @@ const PINS = {
 
 function sampleTrip(start = DEFAULT_START) {
   const P = {
-    jakarta:   ['Jakarta (Flughafen)', -6.1256, 106.6559],
+    jakarta:   ['Jakarta ✈', -6.1256, 106.6559],
     tputing:   ['Tanjung Puting (Borneo)', -2.7600, 111.9200],
     pbun:      ['Pangkalan Bun', -2.6860, 111.6250],
     yogya:     ['Yogyakarta', -7.7956, 110.3695],
@@ -68,7 +69,7 @@ function sampleTrip(start = DEFAULT_START) {
     giliair:   ['Gili Air', -8.3577, 116.0820],
     lbj:       ['Labuan Bajo', -8.4964, 119.8877],
     komodo:    ['Komodo-Nationalpark', -8.6000, 119.5200],
-    dps:       ['Bali Flughafen (DPS)', -8.7482, 115.1675]
+    dps:       ['Denpasar ✈', -8.7482, 115.1675]
   };
   // [Ort, Aktivitäten, Unterkunft, Status, Notizen, Tagesausflug?] – Anreise (Verkehrsmittel, Dauer) steht in TRAVEL_TIMES
   const plan = [
@@ -117,7 +118,7 @@ function sampleTrip(start = DEFAULT_START) {
 
 // Recherchierte Reisezeiten je Tag (Stand Nov. 2026, Richtwerte – Fahrpläne vor Buchung prüfen)
 // [Verkehrsmittel, Strecke, Dauer, Zusatznotiz]
-const PLAN_VERSION = 15;
+const PLAN_VERSION = 16;
 const OLD_FLIGHT_NOTES = /^(Gabelflug buchen|Alternativen: Qatar|Ankunft in Hamburg|Zugzeiten|Nur wenige Direktfl|Laut Aggregatoren)/;
 const TRAVEL_TIMES = [
   ['flight', 'Hamburg → Dubai → Jakarta (CGK) mit Emirates, Abflug am Vortag', 'ca. 18–19 h inkl. Umstieg',
@@ -260,7 +261,7 @@ function dayCard(d, first) {
       <div class="mo">${fmt(d.date, { month: 'short' })}</div>
     </div>
     <div>
-      <h3>${esc(d.place || 'Ohne Ort')}<small>Tag ${dayDiff(first, d.date) + 1}</small>${d.dayTrip ? '<span class="tag trip">Tagesausflug</span>' : ''}${hasCoords(d) ? '' : '<span class="tag nomap">nicht auf Karte</span>'}</h3>
+      <h3>${plc(d.place || 'Ohne Ort')}<small>Tag ${dayDiff(first, d.date) + 1}</small>${d.dayTrip ? '<span class="tag trip">Tagesausflug</span>' : ''}${hasCoords(d) ? '' : '<span class="tag nomap">nicht auf Karte</span>'}</h3>
       ${acts.length ? `<ul>${acts.map(a => `<li>${esc(stripEmoji(a))}</li>`).join('')}</ul>` : ''}
       <div class="meta">
         ${d.transport !== 'none' || d.travel ? `<div><span class="ico">${t.icon || ic('compass')}</span><span>${esc(d.transport !== 'none' ? t.label : '')}${d.transport !== 'none' && d.travel ? ': ' : ''}${linkify(d.travel)}${d.duration ? ` <span class="tag dur">${ic('clock')} ${esc(d.duration)}</span>` : ''}</span></div>` : ''}
@@ -300,7 +301,7 @@ function renderList() {
     head.className = 'stop-head';
     const n = s.days.length;
     const nt = (s.trips || []).length;
-    head.innerHTML = `${s.num ? `<span class="pin">${s.num}</span>` : ''}<span class="stop-text"><span class="stop-name">${esc(s.place || 'Ohne Ort')}</span><span class="stop-meta">${n} ${n === 1 ? 'Tag' : 'Tage'}${nt ? ` · davon ${nt} ${nt === 1 ? 'Tagesausflug' : 'Tagesausflüge'}` : ''}</span></span>`;
+    head.innerHTML = `${s.num ? `<span class="pin">${s.num}</span>` : ''}<span class="stop-text"><span class="stop-name">${plc(s.place || 'Ohne Ort')}</span><span class="stop-meta">${n} ${n === 1 ? 'Tag' : 'Tage'}${nt ? ` · davon ${nt} ${nt === 1 ? 'Tagesausflug' : 'Tagesausflüge'}` : ''}</span></span>`;
     list.appendChild(head);
     // Fotos und Highlights nur beim ersten Besuch eines Ortes zeigen
     const info = shownPlaces.has(s.place) ? null : placeInfoCard(s.place);
@@ -394,7 +395,7 @@ function renderMap(fit) {
     used.add(b.days[0].transport);
     L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
       color: t.color, weight: t.dots ? 6 : 4, opacity: .85, dashArray: t.dash || null, lineCap: t.dots ? 'round' : 'butt'
-    }).bindTooltip(`${t.icon} ${esc(a.place)} → ${esc(b.place)}${b.days[0].travel ? '<br>' + esc(b.days[0].travel) : ''}${b.days[0].duration ? '<br>' + ic('clock') + ' ' + esc(b.days[0].duration) : ''}`, { sticky: true })
+    }).bindTooltip(`${t.icon} ${plc(a.place)} → ${plc(b.place)}${b.days[0].travel ? '<br>' + esc(b.days[0].travel) : ''}${b.days[0].duration ? '<br>' + ic('clock') + ' ' + esc(b.days[0].duration) : ''}`, { sticky: true })
       .addTo(routeLayer);
   }
 
@@ -464,7 +465,7 @@ function renderMap(fit) {
 function pinPopup(p, s, first) {
   const nr = dayDiff(first, p.day.date) + 1;
   return `<div class="pop">
-    <div class="pop-head"><div><b>${esc(p.name)}</b><small>Ausflug ab ${esc(s.place)} · Tag ${nr} · ${fmt(p.day.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div>
+    <div class="pop-head"><div><b>${esc(p.name)}</b><small>Ausflug ab ${plc(s.place)} · Tag ${nr} · ${fmt(p.day.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div>
     <div class="pop-actions"><button type="button" data-pop-list="${p.day.id}">Im Plan zeigen</button></div>
   </div>`;
 }
@@ -488,7 +489,7 @@ function tripPopup(g, s, first) {
   const notes = [...new Set(days.flatMap(x => (x.notes || '').split('\n')).map(x => x.trim()).filter(Boolean))];
   return `<div class="pop">
     ${hero ? `<img class="pop-hero" src="${esc(hero.file)}" alt="${esc(hero.caption)}" data-lb="${esc(d.place)}" data-i="0">` : ''}
-    <div class="pop-head"><div><b>${esc(d.place)}</b><small>Ausflug ab ${esc(s.place)} · ${range}</small></div></div>
+    <div class="pop-head"><div><b>${plc(d.place)}</b><small>Ausflug ab ${plc(s.place)} · ${range}</small></div></div>
     ${days.map(dayHtml).join('')}
     ${notes.length ? `<div class="pop-notes">${notes.map(linkify).join('<br>')}</div>` : ''}
     <div class="pop-actions"><button type="button" data-pop-list="${d.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${d.id}">${ic('pencil')} Bearbeiten</button></div>
@@ -508,7 +509,7 @@ function stopPopup(s, first) {
   const hero = info && info.images[0];
   return `<div class="pop">
     ${hero ? `<img class="pop-hero" src="${esc(hero.file)}" alt="${esc(hero.caption)}" data-lb="${esc(s.place)}" data-i="0">` : ''}
-    <div class="pop-head"><span class="pin">${s.num}</span><div><b>${esc(s.place)}</b><small>${range} · ${dates} · ${s.days.length} ${s.days.length === 1 ? 'Tag' : 'Tage'}</small></div></div>
+    <div class="pop-head"><span class="pin">${s.num}</span><div><b>${plc(s.place)}</b><small>${range} · ${dates} · ${s.days.length} ${s.days.length === 1 ? 'Tag' : 'Tage'}</small></div></div>
     ${a.transport !== 'none' || a.travel ? `<div class="pop-row">${t.icon || ic('compass')} <span>${esc(a.travel || t.label)}${a.duration ? `<br><small>${ic('clock')} ${esc(a.duration)}</small>` : ''}</span></div>` : ''}
     ${info ? `<div class="pop-hl"><b>Highlights</b><ul>${info.highlights.slice(0, 4).map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}
     ${hotels.map(d => `<div class="pop-row">${ic('bed')} <span>${esc(d.hotel)} <span class="tag ${d.hotelStatus}">${d.hotelStatus === 'booked' ? 'gebucht' : 'offen'}</span></span></div>`).join('')}
@@ -583,7 +584,7 @@ $('#dayList').addEventListener('click', e => {
 
 function showCredits() {
   $('#creditsList').innerHTML = Object.entries(PLACE_INFO).flatMap(([place, info]) => info.images.map(im =>
-    `<li><a href="${esc(im.page)}" target="_blank" rel="noopener">${esc(im.caption)}</a> (${esc(place.replace(/ \(.*\)/, ''))}) – ${esc(im.artist || 'unbekannt')}, ${esc(im.license)}</li>`)).join('');
+    `<li><a href="${esc(im.page)}" target="_blank" rel="noopener">${esc(im.caption)}</a> (${esc(place.replace(/ \(.*\)| ✈/, ''))}) – ${esc(im.artist || 'unbekannt')}, ${esc(im.license)}</li>`)).join('');
   $('#creditsDialog').showModal();
 }
 $('#creditsClose').onclick = () => $('#creditsDialog').close();
@@ -648,7 +649,7 @@ function renderTable() {
       <td class="c-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}</td>
       <td class="c-type">${type}</td>
       <td class="c-island">${esc(islandOf(d))}</td>
-      <td class="c-place">${esc(d.place || '')}${d.dayTrip ? '<span class="tag trip">Ausflug</span>' : ''}</td>
+      <td class="c-place">${plc(d.place || '')}${d.dayTrip ? '<span class="tag trip">Ausflug</span>' : ''}</td>
       <td class="c-hotel">${esc(d.hotel || '')}</td>
       <td class="c-acts">${acts.length ? `<ul>${acts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</td>
       <td class="c-status"><select class="st st-${st}" data-f="hotelStatus" aria-label="Status">${['none', 'open', 'booked'].map(k => `<option value="${k}"${k === st ? ' selected' : ''}>${STATUS_LABEL[k]}</option>`).join('')}</select></td>
