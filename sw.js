@@ -1,5 +1,5 @@
 // Service Worker: App offline verfügbar machen, besuchte Kartenkacheln zwischenspeichern.
-const VERSION = 'v29';
+const VERSION = 'v30';
 const APP_CACHE = 'reiseplan-app-' + VERSION;
 const TILE_CACHE = 'reiseplan-tiles';
 const APP_FILES = [

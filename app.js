@@ -281,7 +281,7 @@ function renderList() {
     head.className = 'stop-head';
     const n = s.days.length;
     const nt = (s.trips || []).length;
-    head.innerHTML = `${s.num ? `<span class="pin">${s.num}</span>` : ''}${esc(s.place || 'Ohne Ort')} · ${n} ${n === 1 ? 'Tag' : 'Tage'}${nt ? ` · davon ${nt} ${nt === 1 ? 'Tagesausflug' : 'Tagesausflüge'}` : ''}`;
+    head.innerHTML = `${s.num ? `<span class="pin">${s.num}</span>` : ''}<span class="stop-text"><span class="stop-name">${esc(s.place || 'Ohne Ort')}</span><span class="stop-meta">${n} ${n === 1 ? 'Tag' : 'Tage'}${nt ? ` · davon ${nt} ${nt === 1 ? 'Tagesausflug' : 'Tagesausflüge'}` : ''}</span></span>`;
     list.appendChild(head);
     // Fotos und Highlights nur beim ersten Besuch eines Ortes zeigen
     const info = shownPlaces.has(s.place) ? null : placeInfoCard(s.place);
