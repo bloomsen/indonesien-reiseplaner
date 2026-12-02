@@ -163,7 +163,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Tagesliste */
 .day-list { list-style: none; margin: 0; padding: 0 0 24px; display: flex; flex-direction: column; gap: 10px; }
 .stop-head {
-  display: flex; align-items: flex-start; gap: 12px; margin: 26px 2px 4px;
+  display: flex; align-items: center; gap: 12px; margin: 26px 2px 4px;
   font-family: var(--display); font-weight: 400; color: var(--text);
   text-transform: uppercase; letter-spacing: .01em;
 }
