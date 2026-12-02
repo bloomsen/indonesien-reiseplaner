@@ -69,8 +69,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   height: calc(var(--top-h) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) 20px 0;
   display: flex; align-items: center; gap: 12px;
-  background: var(--bg); color: var(--text);
-  border-bottom: 1px solid var(--text);
+  background: var(--accent); color: #fff;
+  border-bottom: 1px solid var(--accent);
 }
 .trip-title {
   flex: 0 1 auto; min-width: 0; text-align: left;
@@ -78,7 +78,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 44px;
   text-transform: uppercase; letter-spacing: .01em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  color: var(--accent);
+  color: #fff;
   padding-top: 2px;
 }
 .top-actions { position: relative; display: flex; gap: 8px; margin-left: auto; }
@@ -94,6 +94,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
 .btn.danger { color: var(--danger); border-color: var(--danger); }
+
+.topbar .btn { border-color: #fff; color: #fff; }
+.topbar .btn:hover { background: rgba(255,255,255,.18); }
+.topbar .btn.primary { background: #fff; color: var(--accent); border-color: #fff; }
+.topbar .btn.primary:hover { background: rgba(255,255,255,.18); color: #fff; border-color: #fff; }
 
 .menu {
   position: absolute; right: 0; top: calc(100% + 8px);
