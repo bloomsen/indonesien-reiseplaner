@@ -8,7 +8,7 @@ const TRANSPORT = {
   train:   { label: 'Zug',             icon: '🚆', color: '#2563eb' },
   bus:     { label: 'Bus / Shuttle',   icon: '🚌', color: '#7c3aed' },
   car:     { label: 'Auto / Fahrer',   icon: '🚗', color: '#1630f4' },
-  boat:    { label: 'Boot / Fähre',    icon: '⛴️', color: '#3d8bff', dash: '2 7' },
+  boat:    { label: 'Boot / Fähre',    icon: '⛴️', color: '#3d8bff', dash: '0.1 10', dots: true },
   scooter: { label: 'Roller',          icon: '🛵', color: '#65a30d' },
   other:   { label: 'Sonstiges',       icon: '🧭', color: '#64748b' }
 };
@@ -372,7 +372,7 @@ function renderMap(fit) {
     const t = TRANSPORT[b.days[0].transport] || TRANSPORT.other;
     used.add(b.days[0].transport);
     L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
-      color: t.color, weight: 4, opacity: .85, dashArray: t.dash || null
+      color: t.color, weight: t.dots ? 6 : 4, opacity: .85, dashArray: t.dash || null, lineCap: t.dots ? 'round' : 'butt'
     }).bindTooltip(`${t.icon} ${esc(a.place)} → ${esc(b.place)}${b.days[0].travel ? '<br>' + esc(b.days[0].travel) : ''}${b.days[0].duration ? '<br>⏱ ' + esc(b.days[0].duration) : ''}`, { sticky: true })
       .addTo(routeLayer);
   }
@@ -428,7 +428,7 @@ function renderMap(fit) {
 
   $('#legend').innerHTML = [...used].filter(k => k !== 'none').map(k => {
     const t = TRANSPORT[k];
-    return `<span><i style="border-color:${t.color};border-top-style:${t.dash ? 'dashed' : 'solid'}"></i>${t.label}</span>`;
+    return `<span><i style="border-color:${t.color};border-top-style:${t.dots ? 'dotted' : t.dash ? 'dashed' : 'solid'}"></i>${t.label}</span>`;
   }).join('');
   $('#legend').hidden = !used.size || [...used].every(k => k === 'none');
 
