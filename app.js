@@ -2,15 +2,34 @@
 
 const STORE_KEY = 'indonesien-reiseplan-v1';
 
+// ---------- Icons (schlanke Linien-Icons, übernehmen die Textfarbe) ----------
+const ICONS = {
+  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  boat: '<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.4 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.3 2.8 7.8"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',
+  train: '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+  bus: '<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  scooter: '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-1.8 5.4a2 2 0 0 1-1.3 1.3L7.8 16.2l1.8-5.4a2 2 0 0 1 1.3-1.3z"/>',
+  bed: '<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
+  pin: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  pencil: '<path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/><path d="m15 5 4 4"/>'
+};
+function ic(name) {
+  return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+const stripEmoji = s => String(s).replace(/\p{Extended_Pictographic}️?\s*/gu, '');
+
 const TRANSPORT = {
   none:    { label: '— keine Reise —', icon: '',   color: '#94a3b8' },
-  flight:  { label: 'Flug',            icon: '✈️', color: '#e8372b', dash: '8 8' },
-  train:   { label: 'Zug',             icon: '🚆', color: '#2563eb' },
-  bus:     { label: 'Bus / Shuttle',   icon: '🚌', color: '#7c3aed' },
-  car:     { label: 'Auto / Fahrer',   icon: '🚗', color: '#1630f4' },
-  boat:    { label: 'Boot / Fähre',    icon: '⛴️', color: '#3d8bff', dash: '0.1 10', dots: true },
-  scooter: { label: 'Roller',          icon: '🛵', color: '#65a30d' },
-  other:   { label: 'Sonstiges',       icon: '🧭', color: '#64748b' }
+  flight:  { label: 'Flug',            icon: ic('plane'), color: '#e8372b', dash: '8 8' },
+  train:   { label: 'Zug',             icon: ic('train'), color: '#2563eb' },
+  bus:     { label: 'Bus / Shuttle',   icon: ic('bus'), color: '#7c3aed' },
+  car:     { label: 'Auto / Fahrer',   icon: ic('car'), color: '#1630f4' },
+  boat:    { label: 'Boot / Fähre',    icon: ic('boat'), color: '#3d8bff', dash: '0.1 10', dots: true },
+  scooter: { label: 'Roller',          icon: ic('scooter'), color: '#65a30d' },
+  other:   { label: 'Sonstiges',       icon: ic('compass'), color: '#64748b' }
 };
 
 // ---------- Daten ----------
@@ -241,15 +260,15 @@ function dayCard(d, first) {
     </div>
     <div>
       <h3>${esc(d.place || 'Ohne Ort')}<small>Tag ${dayDiff(first, d.date) + 1}</small>${d.dayTrip ? '<span class="tag trip">Tagesausflug</span>' : ''}${hasCoords(d) ? '' : '<span class="tag nomap">nicht auf Karte</span>'}</h3>
-      ${acts.length ? `<ul>${acts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      ${acts.length ? `<ul>${acts.map(a => `<li>${esc(stripEmoji(a))}</li>`).join('')}</ul>` : ''}
       <div class="meta">
-        ${d.transport !== 'none' || d.travel ? `<div><span class="ico">${t.icon || '🧭'}</span><span>${esc(d.transport !== 'none' ? t.label : '')}${d.transport !== 'none' && d.travel ? ': ' : ''}${linkify(d.travel)}${d.duration ? ` <span class="tag dur">⏱ ${esc(d.duration)}</span>` : ''}</span></div>` : ''}
-        ${d.hotelStatus !== 'none' ? `<div><span class="ico">🏨</span><span>${esc(d.hotel || 'Unterkunft')}${hotelTag}${d.hotelNote ? ` · ${linkify(d.hotelNote)}` : ''}</span></div>` : ''}
+        ${d.transport !== 'none' || d.travel ? `<div><span class="ico">${t.icon || ic('compass')}</span><span>${esc(d.transport !== 'none' ? t.label : '')}${d.transport !== 'none' && d.travel ? ': ' : ''}${linkify(d.travel)}${d.duration ? ` <span class="tag dur">${ic('clock')} ${esc(d.duration)}</span>` : ''}</span></div>` : ''}
+        ${d.hotelStatus !== 'none' ? `<div><span class="ico">${ic('bed')}</span><span>${esc(d.hotel || 'Unterkunft')}${hotelTag}${d.hotelNote ? ` · ${linkify(d.hotelNote)}` : ''}</span></div>` : ''}
       </div>
-      ${(d.pins || []).length ? `<div class="pins-line">📍 Ausflugsziele: ${d.pins.map(p => esc(p.name)).join(' · ')}</div>` : ''}
+      ${(d.pins || []).length ? `<div class="pins-line">${ic('pin')} Ausflugsziele: ${d.pins.map(p => esc(p.name)).join(' · ')}</div>` : ''}
       ${d.notes ? `<div class="notes">${linkify(d.notes)}</div>` : ''}
     </div>
-    <button class="edit-btn" aria-label="Bearbeiten" data-edit="${d.id}">✎</button>`;
+    <button class="edit-btn" aria-label="Bearbeiten" data-edit="${d.id}">${ic('pencil')}</button>`;
   return li;
 }
 
@@ -300,7 +319,8 @@ function renderList() {
 let map, markerLayer, routeLayer, tripLayer, markers = {};
 
 function initMap() {
-  map = L.map('map', { zoomControl: true, zoomSnap: 0.25 }).setView([-7.5, 113], 5);
+  map = L.map('map', { zoomControl: false, zoomSnap: 0.25 }).setView([-7.5, 113], 5);
+  L.control.zoom({ position: 'topright' }).addTo(map);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -373,7 +393,7 @@ function renderMap(fit) {
     used.add(b.days[0].transport);
     L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
       color: t.color, weight: t.dots ? 6 : 4, opacity: .85, dashArray: t.dash || null, lineCap: t.dots ? 'round' : 'butt'
-    }).bindTooltip(`${t.icon} ${esc(a.place)} → ${esc(b.place)}${b.days[0].travel ? '<br>' + esc(b.days[0].travel) : ''}${b.days[0].duration ? '<br>⏱ ' + esc(b.days[0].duration) : ''}`, { sticky: true })
+    }).bindTooltip(`${t.icon} ${esc(a.place)} → ${esc(b.place)}${b.days[0].travel ? '<br>' + esc(b.days[0].travel) : ''}${b.days[0].duration ? '<br>' + ic('clock') + ' ' + esc(b.days[0].duration) : ''}`, { sticky: true })
       .addTo(routeLayer);
   }
 
@@ -461,7 +481,7 @@ function tripPopup(g, s, first) {
   const dayHtml = x => {
     const acts = (x.activities || '').split('\n').map(y => y.trim()).filter(Boolean);
     return `${days.length > 1 ? `<div class="pop-date">Tag ${nr(x)} · ${fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' })}</div>` : ''}
-      ${x.travel ? `<div class="pop-row">${TRANSPORT[x.transport]?.icon || '🧭'} <span>${esc(x.travel)}${x.duration ? `<br><small>⏱ ${esc(x.duration)}</small>` : ''}</span></div>` : ''}
+      ${x.travel ? `<div class="pop-row">${TRANSPORT[x.transport]?.icon || ic('compass')} <span>${esc(x.travel)}${x.duration ? `<br><small>${ic('clock')} ${esc(x.duration)}</small>` : ''}</span></div>` : ''}
       ${acts.length ? `<div class="pop-day"><ul>${acts.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>` : ''}`;
   };
   const notes = [...new Set(days.flatMap(x => (x.notes || '').split('\n')).map(x => x.trim()).filter(Boolean))];
@@ -470,7 +490,7 @@ function tripPopup(g, s, first) {
     <div class="pop-head"><div><b>${esc(d.place)}</b><small>Ausflug ab ${esc(s.place)} · ${range}</small></div></div>
     ${days.map(dayHtml).join('')}
     ${notes.length ? `<div class="pop-notes">${notes.map(linkify).join('<br>')}</div>` : ''}
-    <div class="pop-actions"><button type="button" data-pop-list="${d.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${d.id}">✎ Bearbeiten</button></div>
+    <div class="pop-actions"><button type="button" data-pop-list="${d.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${d.id}">${ic('pencil')} Bearbeiten</button></div>
   </div>`;
 }
 
@@ -488,18 +508,18 @@ function stopPopup(s, first) {
   return `<div class="pop">
     ${hero ? `<img class="pop-hero" src="${esc(hero.file)}" alt="${esc(hero.caption)}" data-lb="${esc(s.place)}" data-i="0">` : ''}
     <div class="pop-head"><span class="pin">${s.num}</span><div><b>${esc(s.place)}</b><small>${range} · ${dates} · ${s.days.length} ${s.days.length === 1 ? 'Tag' : 'Tage'}</small></div></div>
-    ${a.transport !== 'none' || a.travel ? `<div class="pop-row">${t.icon || '🧭'} <span>${esc(a.travel || t.label)}${a.duration ? `<br><small>⏱ ${esc(a.duration)}</small>` : ''}</span></div>` : ''}
+    ${a.transport !== 'none' || a.travel ? `<div class="pop-row">${t.icon || ic('compass')} <span>${esc(a.travel || t.label)}${a.duration ? `<br><small>${ic('clock')} ${esc(a.duration)}</small>` : ''}</span></div>` : ''}
     ${info ? `<div class="pop-hl"><b>Highlights</b><ul>${info.highlights.slice(0, 4).map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}
-    ${hotels.map(d => `<div class="pop-row">🏨 <span>${esc(d.hotel)} <span class="tag ${d.hotelStatus}">${d.hotelStatus === 'booked' ? 'gebucht' : 'offen'}</span></span></div>`).join('')}
+    ${hotels.map(d => `<div class="pop-row">${ic('bed')} <span>${esc(d.hotel)} <span class="tag ${d.hotelStatus}">${d.hotelStatus === 'booked' ? 'gebucht' : 'offen'}</span></span></div>`).join('')}
     <div class="pop-days">${s.days.map(d => {
       const acts = (d.activities || '').split('\n').map(x => x.trim()).filter(Boolean);
       return `<div class="pop-day"><div class="pop-date">${fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · Tag ${nr(d)}${d.dayTrip ? ` · Tagesausflug: ${esc(d.place)}` : ''}</div>
         ${acts.length ? `<ul>${acts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="pop-muted">Noch nichts geplant</div>'}
-        ${(d.pins || []).length ? `<div class="pop-muted">📍 ${d.pins.map(p => esc(p.name)).join(' · ')}</div>` : ''}
+        ${(d.pins || []).length ? `<div class="pop-muted">${ic('pin')} ${d.pins.map(p => esc(p.name)).join(' · ')}</div>` : ''}
         ${d.id !== a.id && d.transport !== 'none' && d.travel ? `<div class="pop-muted">${TRANSPORT[d.transport]?.icon || ''} ${esc(d.travel)}</div>` : ''}</div>`;
     }).join('')}</div>
     ${notes.length ? `<div class="pop-notes">${notes.map(linkify).join('<br>')}</div>` : ''}
-    <div class="pop-actions"><button type="button" data-pop-list="${a.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${a.id}">✎ Bearbeiten</button></div>
+    <div class="pop-actions"><button type="button" data-pop-list="${a.id}">Im Plan zeigen</button><button type="button" data-pop-edit="${a.id}">${ic('pencil')} Bearbeiten</button></div>
   </div>`;
 }
 
@@ -600,12 +620,12 @@ const form = $('#dayForm');
 
 function fillTransportSelect() {
   form.transport.innerHTML = Object.entries(TRANSPORT)
-    .map(([k, t]) => `<option value="${k}">${t.icon ? t.icon + ' ' : ''}${t.label}</option>`).join('');
+    .map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('');
 }
 
 function updateCoordHint() {
   const ok = num(form.lat.value) !== null && num(form.lng.value) !== null;
-  $('#coordHint').textContent = ok ? '📍 Wird auf der Karte angezeigt.' : 'Ohne Koordinaten erscheint der Tag nicht auf der Karte. Nutze „Suchen“.';
+  $('#coordHint').textContent = ok ? 'Wird auf der Karte angezeigt.' : 'Ohne Koordinaten erscheint der Tag nicht auf der Karte. Nutze „Suchen“.';
 }
 
 function openForm(id) {
