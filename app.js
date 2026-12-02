@@ -83,7 +83,7 @@ function sampleTrip(start = DEFAULT_START) {
   ];
   const base = parseDate(start);
   const trip = {
-    title: 'Indonesien – 4 Wochen',
+    title: 'Indonesien',
     days: plan.map(([k, activities, hotel, hotelStatus, notes, dayTrip], i) => {
       const [place, lat, lng] = P[k];
       return { id: uid(), date: toIso(new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)),
@@ -159,12 +159,13 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
     if (s && Array.isArray(s.days) && s.title !== 'Indonesien 2027 (Beispiel)') {
-      if (s.title === 'Indonesien – 4 Wochen' && (s.planVersion || 1) < PLAN_VERSION) {
+      if ((s.title === 'Indonesien – 4 Wochen' || s.title === 'Indonesien') && (s.planVersion || 1) < PLAN_VERSION) {
         // Route wurde neu geplant (ohne Ijen und Bromo, Lombok vor Bali): alten Plan sichern, neuen mit gleichem Startdatum anlegen
         try { localStorage.setItem(STORE_KEY + '-backup', JSON.stringify(s)); } catch (e) {}
         const first = [...s.days].map(d => d.date).sort()[0];
         return sampleTrip(first || DEFAULT_START);
       }
+      if (s.title === 'Indonesien – 4 Wochen') s.title = 'Indonesien';
       return s;
     }
   } catch (e) {}
